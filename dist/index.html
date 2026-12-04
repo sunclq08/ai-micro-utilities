@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>웹 유틸리티 허브</title>
+  <meta name="description" content="계산기와 파일 변환기 등 브라우저에서 바로 쓰는 실무 웹 도구 모음입니다.">
+  <link rel="canonical" href="http://localhost:8000/">
+  <script src="assets/common.js" defer></script>
+  <style>
+    :root { color-scheme:light; font-family:system-ui,sans-serif; color:#142339; background:#f2f6fa; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; }
+    header { background:#102039; color:#fff; padding:clamp(2.5rem,8vw,5rem) 1.25rem 3rem; }
+    .wrap { width:min(100%,68rem); margin-inline:auto; }
+    h1 { margin:0; font-size:clamp(2.25rem,6vw,4.25rem); letter-spacing:-.06em; }
+    header p { margin:1rem 0 0; color:#c2d5ea; max-width:38rem; line-height:1.65; }
+    main { padding:2rem 1.25rem 4rem; }
+    label { display:block; font-weight:700; margin-bottom:.65rem; }
+    input { width:100%; max-width:38rem; font:inherit; color:inherit; background:#fff; border:1px solid #8b9eb6; border-radius:.6rem; padding:.9rem 1rem; }
+    :focus-visible { outline:3px solid #0068ab; outline-offset:4px; }
+    .status { color:#43566e; margin:1.4rem 0 .7rem; }
+    ul { list-style:none; margin:0; padding:0; display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); }
+    .card { background:#fff; border:1px solid #cbd8e5; border-radius:.75rem; padding:1.25rem; }
+    .card:focus-within, .card:hover { border-color:#0068ab; }
+    .card a { color:#064f86; text-underline-offset:.2em; }
+    .card h2 { font-size:1.25rem; margin:0 0 .65rem; }
+    .card p { line-height:1.55; color:#43566e; margin:0 0 .65rem; }
+    .slug { color:#52657b; font-size:.875rem; overflow-wrap:anywhere; }
+    .empty { padding:1rem 1.25rem; border:1px dashed #91a5bd; border-radius:.75rem; }
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><h1>웹 유틸리티 허브</h1><p>계산기와 파일 변환기 등 브라우저에서 바로 쓰는 실무 웹 도구 모음입니다.</p></div></header>
+  <main><div class="wrap">
+    <label for="tool-search">도구 검색</label>
+    <input id="tool-search" type="search" placeholder="예: 계산기, CSV" autocomplete="off" data-tool-search>
+    <p class="status" data-tool-status role="status">1개 도구</p>
+    <ul aria-label="웹 도구" id="tool-list"><li class="card" data-tool-card><a href="rd-personnel-participation-calculator/index.html"><h2>R&amp;D 인건비 참여율 계산기</h2></a><p>월 기준액, 과제 참여율(%), 참여 개월 수를 입력해 월별 및 총 참여 인건비를 추정한다. 계산식과 반올림 기준을 표시한다.</p><span class="slug">rd-personnel-participation-calculator</span></li></ul>
+    <p class="empty" data-tool-empty hidden>아직 등록된 도구가 없습니다.</p>
+    <div data-ad-slot="hub-footer" hidden></div>
+  </div></main>
+</body>
+</html>
