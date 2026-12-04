@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>정규표현식(Regex) 실시간 테스터</title>
+  <meta name="description" content="자바스크립트 정규표현식과 플래그를 입력해 일치 항목과 캡처 그룹을 바로 확인하세요. 전화번호, 사업자등록번호, 이메일 예시를 제공합니다.">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    :root { color-scheme:light; font-family:system-ui,sans-serif; color:#142339; background:#f2f6fa; }
+    * { box-sizing:border-box; }
+    body { margin:0; line-height:1.6; }
+    body > header, body > footer { background:#102039; color:white; padding:1rem 1.25rem; }
+    main { width:min(56rem,100% - 2rem); margin:2.5rem auto; }
+    h1 { font-size:clamp(1.8rem,6vw,2.8rem); line-height:1.2; font-weight:750; margin:0; }
+    h2 { font-size:1.22rem; font-weight:700; margin:0 0 .7rem; }
+    p { margin:.6rem 0; }
+    section { margin:1rem 0; background:white; border:1px solid #cbd8e5; border-radius:.7rem; padding:clamp(.9rem,4vw,1.5rem); }
+    label { display:block; font-weight:650; }
+    input[name=pattern], textarea { display:block; width:100%; margin:.25rem 0 1rem; padding:.55rem; border:1px solid #8195ad; border-radius:.35rem; background:white; color:inherit; font:1rem/1.4 ui-monospace,monospace; }
+    textarea { min-height:7rem; resize:vertical; }
+    :focus-visible { outline:3px solid #0068ab; outline-offset:3px; }
+    fieldset { margin:0; border:0; padding:0; }
+    legend { font-weight:700; margin-bottom:.25rem; }
+    .row { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .75rem; margin:.6rem 0; }
+    .row label { font-weight:500; }
+    .row label input { margin-right:.25rem; }
+    button { border:1px solid #8195ad; padding:.38rem .7rem; border-radius:.35rem; font:inherit; font-weight:650; background:#fff; color:inherit; cursor:pointer; }
+    button[type=submit] { background:#064f86; border-color:#064f86; color:#fff; }
+    button:disabled { opacity:.55; cursor:default; }
+    [hidden] { display:none !important; }
+    .muted { color:#43566e; }
+    .result { background:#edf4fa; padding:.75rem; border-radius:.35rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+    mark { color:#302000; background:#ffe197; }
+    ol { margin:.5rem 0; padding-left:1.65rem; list-style:decimal; overflow-wrap:anywhere; }
+    ol li { margin-bottom:.45rem; }
+    summary { cursor:pointer; font-weight:650; }
+    details { padding:.45rem 0; }
+    a { color:inherit; text-decoration:underline; text-underline-offset:.15em; }
+  </style>
+
+<!-- factory:head:start -->
+<script src="../../assets/common.js" defer></script>
+<!-- factory:head:end -->
+</head>
+<body>
+<!-- factory:header:start -->
+<header class="border-b px-5 py-3"><nav aria-label="허브 탐색"><a href="../../dist/index.html" class="font-semibold underline underline-offset-4">웹 유틸리티 허브</a></nav></header>
+<!-- factory:header:end -->
+
+  <main>
+    <h1>정규표현식(Regex) 실시간 테스터</h1>
+    <p class="muted">자바스크립트 정규표현식을 적용해 일치 구간과 캡처 그룹을 확인하세요. 입력은 브라우저 안에서 처리됩니다.</p>
+    <section aria-labelledby="inputs-title">
+      <h2 id="inputs-title">패턴과 검사할 문자열</h2>
+      <form id="tester">
+        <div class="row" aria-label="실무 예시">
+          <button type="button" data-tool-example data-example="phone">전화번호 예시</button>
+          <button type="button" data-example="business">사업자번호 예시</button>
+          <button type="button" data-example="email">이메일 예시</button>
+        </div>
+        <label for="pattern">정규표현식</label>
+        <input id="pattern" name="pattern" maxlength="300" placeholder="예시: (\d{3})-(\d{4})-(\d{4})" autocomplete="off" spellcheck="false">
+        <label for="sample">검사할 문자열</label>
+        <textarea id="sample" maxlength="20000" rows="5" spellcheck="false"></textarea>
+        <fieldset>
+          <legend>플래그</legend>
+          <div class="row">
+            <label><input type="checkbox" name="flag" value="g" checked>g 전역</label>
+            <label><input type="checkbox" name="flag" value="i">i 대소문자 무시</label>
+            <label><input type="checkbox" name="flag" value="m">m 여러 줄</label>
+            <label><input type="checkbox" name="flag" value="s">s 줄바꿈 포함</label>
+            <label><input type="checkbox" name="flag" value="u">u 유니코드</label>
+            <label><input type="checkbox" name="flag" value="y">y 연속 위치</label>
+          </div>
+        </fieldset>
+        <div class="row">
+          <button type="submit">테스트하기</button>
+          <button type="button" id="copy" data-tool-copy disabled>결과 복사</button>
+        </div>
+      </form>
+      <p id="status" role="status">패턴과 문자열을 입력하거나 예시를 선택하세요.</p>
+      <p id="copy-status" role="status"></p>
+      <div id="matches" hidden>
+        <h2>일치 구간</h2>
+        <p class="result" id="highlight"></p>
+        <h2>일치 항목과 캡처 그룹</h2>
+        <ol id="details"></ol>
+      </div>
+    </section>
+
+    <section data-tool-guide aria-labelledby="guide-title">
+      <h2 id="guide-title">사용법</h2>
+      <ol>
+        <li>정규표현식과 검사할 문자열을 입력하거나 실무 예시 버튼을 누릅니다.</li>
+        <li>플래그를 고릅니다. 여러 일치 항목을 보고 싶으면 <code>g</code>를 선택하세요.</li>
+        <li>강조 표시된 일치 구간과 캡처 그룹을 확인한 뒤 필요한 경우 결과를 복사합니다.</li>
+      </ol>
+    </section>
+    <section data-tool-formula aria-labelledby="formula-title">
+      <h2 id="formula-title">일치와 캡처 규칙</h2>
+      <p>JavaScript <code>RegExp.exec()</code> 결과의 첫 항목은 전체 일치 문자열입니다. 그다음 항목은 여는 괄호 순서대로 번호가 붙은 캡처 그룹입니다. 예를 들어 <code>(\d{3})-(\d{4})-(\d{4})</code>를 <code>010-1234-5678</code>에 적용하면 <code>010</code>, <code>1234</code>, <code>5678</code>이 각각 캡처됩니다.</p>
+      <p>문자열 길이는 최대 20,000 UTF-16 코드 단위, 표시 개수는 최대 200개입니다. 오래 걸리는 검색은 약 1초 안에 중단합니다.</p>
+    </section>
+    <section data-tool-faq aria-labelledby="faq-title">
+      <h2 id="faq-title">자주 묻는 질문</h2>
+      <details><summary>패턴에 슬래시를 포함해야 하나요?</summary><p>정규식 리터럴의 바깥 슬래시는 생략하고 패턴만 입력하세요. 예를 들어 <code>/abc/gi</code>는 <code>abc</code>를 입력하고 <code>g</code>, <code>i</code>를 선택합니다.</p></details>
+      <details><summary>사업자번호나 이메일 예시는 유효성까지 확인하나요?</summary><p>예시는 자주 쓰는 형식과 일치하는지만 확인합니다. 사업자번호 등록 여부나 실제 이메일 수신 가능 여부 확인에는 별도 절차가 필요합니다.</p></details>
+      <details><summary>실행 시간 제한이 나오면 무엇을 바꾸면 되나요?</summary><p>입력 범위를 줄여 보고 패턴을 더 구체적으로 작성하세요. 변경한 패턴은 작은 예시 문자열부터 적용해 확인할 수 있습니다.</p></details>
+    </section>
+  </main>
+
+  <script>
+    const form = document.querySelector('#tester');
+    const pattern = document.querySelector('#pattern');
+    const sample = document.querySelector('#sample');
+    const status = document.querySelector('#status');
+    const copyStatus = document.querySelector('#copy-status');
+    const copyButton = document.querySelector('#copy');
+    const results = document.querySelector('#matches');
+    const preview = document.querySelector('#highlight');
+    const details = document.querySelector('#details');
+    const examples = {
+      phone: ['(\\d{3})-(\\d{4})-(\\d{4})', '연락처 010-1234-5678, 내선 1234'],
+      business: ['\\b(\\d{3})-(\\d{2})-(\\d{5})\\b', '예시 표기 123-45-67890'],
+      email: ['([A-Za-z0-9._+-]+)@([A-Za-z0-9.-]+\\.[A-Za-z]{2,})', '문의 예시: sample@example.com'],
+    };
+
+    function workerMain() {
+      self.onmessage = ({ data: { expression, flags, text } }) => {
+        try {
+          const regex = new RegExp(expression, flags);
+          const matches = [];
+          let truncated = false;
+          let match;
+          while ((match = regex.exec(text)) !== null) {
+            if (matches.length === 200) {
+              truncated = true;
+              break;
+            }
+            matches.push({ index: match.index, value: match[0], groups: match.slice(1), named: Object.entries(match.groups ?? {}) });
+            if (!regex.global) break;
+            if (!match[0]) regex.lastIndex += regex.unicode && text.codePointAt(regex.lastIndex) > 0xffff ? 2 : 1;
+          }
+          self.postMessage({ matches, truncated });
+        } catch (error) {
+          self.postMessage({ error: error.message });
+        }
+      };
+    }
+
+    const workerUrl = URL.createObjectURL(new Blob(['(', workerMain.toString(), ')();'], { type: 'text/javascript' }));
+    let activeWorker;
+    let deadline;
+    let delayed;
+    let copyText = '';
+
+    function stopWorker() {
+      clearTimeout(deadline);
+      if (activeWorker) activeWorker.terminate();
+      activeWorker = undefined;
+    }
+
+    function clearResults() {
+      stopWorker();
+      results.hidden = true;
+      copyText = '';
+      copyButton.disabled = true;
+      copyStatus.textContent = '';
+    }
+
+    function formatGroup(value) {
+      return value === undefined ? '일치 없음' : JSON.stringify(value);
+    }
+
+    function showMatches(text, matches, truncated) {
+      status.textContent = matches.length ? `일치 ${matches.length}개${truncated ? ' 이상 · 처음 200개 표시' : ''}` : '일치하는 항목이 없습니다.';
+      if (!matches.length) return;
+      const highlighted = document.createDocumentFragment();
+      const list = document.createDocumentFragment();
+      const lines = [];
+      let cursor = 0;
+      for (const match of matches) {
+        highlighted.append(text.slice(cursor, match.index));
+        const mark = document.createElement('mark');
+        mark.textContent = match.value || '∅';
+        if (!match.value) mark.setAttribute('aria-label', '빈 일치');
+        highlighted.append(mark);
+        cursor = match.index + match.value.length;
+
+        const item = document.createElement('li');
+        const groups = match.groups.map((value, index) => `$${index + 1} ${formatGroup(value)}`);
+        const named = match.named.map(([name, value]) => `${name} ${formatGroup(value)}`);
+        item.textContent = [`위치 ${match.index} · ${JSON.stringify(match.value)}`, ...groups, ...named].join(' · ');
+        lines.push(item.textContent);
+        list.append(item);
+      }
+      highlighted.append(text.slice(cursor));
+      preview.replaceChildren(highlighted);
+      details.replaceChildren(list);
+      results.hidden = false;
+      copyText = [status.textContent, ...lines].join('\n');
+      copyButton.disabled = false;
+    }
+
+    function runTest() {
+      clearTimeout(delayed);
+      clearResults();
+      if (!pattern.value) {
+        status.textContent = '정규표현식을 입력하세요.';
+        return;
+      }
+      const flags = [...form.querySelectorAll('input[name=flag]:checked')].map((option) => option.value).join('');
+      const text = sample.value;
+      status.textContent = '일치 항목을 찾는 중입니다.';
+      try {
+        activeWorker = new Worker(workerUrl);
+      } catch {
+        status.textContent = '브라우저가 백그라운드 검사를 시작하지 못했습니다.';
+        return;
+      }
+      const worker = activeWorker;
+      deadline = setTimeout(() => {
+        if (activeWorker !== worker) return;
+        stopWorker();
+        status.textContent = '실행 시간 제한을 넘었습니다. 더 짧은 문자열이나 구체적인 패턴으로 다시 검사하세요.';
+      }, 1000);
+      worker.onmessage = ({ data }) => {
+        if (activeWorker !== worker) return;
+        stopWorker();
+        if (data.error) {
+          status.textContent = `정규표현식 오류 · ${data.error}`;
+        } else {
+          showMatches(text, data.matches, data.truncated);
+        }
+      };
+      worker.onerror = () => {
+        if (activeWorker !== worker) return;
+        stopWorker();
+        status.textContent = '백그라운드 검사 중 오류가 발생했습니다.';
+      };
+      worker.postMessage({ expression: pattern.value, flags, text });
+    }
+
+    async function copyCurrentResult() {
+      const value = copyText;
+      if (!value) return;
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(value);
+        if (value === copyText) copyStatus.textContent = '결과를 복사했습니다.';
+      } catch {
+        if (value !== copyText) return;
+        const temporary = document.createElement('textarea');
+        temporary.value = value;
+        temporary.readOnly = true;
+        temporary.style.position = 'fixed';
+        temporary.style.opacity = '0';
+        document.body.append(temporary);
+        temporary.select();
+        let copied = false;
+        try { copied = document.execCommand('copy'); } catch { /* Browser policy can deny copying. */ }
+        temporary.remove();
+        copyButton.focus();
+        copyStatus.textContent = copied ? '결과를 복사했습니다.' : '클립보드 복사가 차단됐습니다. 표시된 결과를 선택해 복사하세요.';
+      }
+    }
+
+    form.addEventListener('input', () => {
+      clearResults();
+      clearTimeout(delayed);
+      delayed = setTimeout(runTest, 160);
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      runTest();
+    });
+    document.querySelectorAll('[data-example]').forEach((button) => {
+      button.addEventListener('click', () => {
+        [pattern.value, sample.value] = examples[button.dataset.example];
+        form.querySelectorAll('input[name=flag]').forEach((option) => { option.checked = option.value === 'g'; });
+        runTest();
+      });
+    });
+    copyButton.addEventListener('click', copyCurrentResult);
+  </script>
+
+<!-- factory:footer:start -->
+<footer class="border-t px-5 py-4"><a href="../../dist/index.html" class="underline underline-offset-4">전체 도구 보기</a><div data-ad-slot="tool-footer" hidden></div></footer>
+<!-- factory:footer:end -->
+</body>
+</html>
