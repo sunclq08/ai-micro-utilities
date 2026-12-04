@@ -45,7 +45,7 @@ $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) 
     -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 
 $existing = Get-ScheduledTask -TaskName $taskName -TaskPath $taskPath -ErrorAction SilentlyContinue
-if ($existing -and !($existing.Actions.Argument -like "*-File `"$PSCommandPath`" -RunWorker*")) {
+if ($existing -and !($existing.Actions.Arguments -like "*-File `"$PSCommandPath`" -RunWorker*")) {
     throw "The task '$taskName' already exists and points to a different script."
 }
 Register-ScheduledTask -TaskName $taskName -TaskPath $taskPath -Action $taskAction -Trigger $trigger `
