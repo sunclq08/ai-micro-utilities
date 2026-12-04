@@ -1,4 +1,5 @@
 # Run from an elevated PowerShell session to register the Windows boot task.
+# powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\register_startup.ps1
 [CmdletBinding()]
 param(
     [string] $PythonPath = '',
@@ -32,7 +33,7 @@ if (!$windowsPrincipal.IsInRole([Security.Principal.WindowsBuiltInRole]::Adminis
 
 $taskName = 'AI Income Factory - Native NPU Worker'
 $taskPath = '\'
-$arguments = '-NoProfile -NonInteractive -WindowStyle Hidden -File "{0}" -RunWorker -PythonPath "{1}"' -f $PSCommandPath, $python
+$arguments = '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy RemoteSigned -File "{0}" -RunWorker -PythonPath "{1}"' -f $PSCommandPath, $python
 $taskAction = New-ScheduledTaskAction -Execute (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') `
     -Argument $arguments -WorkingDirectory $factoryRoot
 $trigger = New-ScheduledTaskTrigger -AtStartup
