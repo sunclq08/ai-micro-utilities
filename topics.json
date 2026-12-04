@@ -1,0 +1,256 @@
+{
+  "topics": [
+    {
+      "slug": "rd-personnel-participation-calculator",
+      "title": "R&D 인건비 참여율 계산기",
+      "category": "R&D·행정·회계",
+      "description": "월 기준액과 참여율로 여러 참여자·과제의 인건비를 계산하고 참여자별 합산 참여율을 확인한다.",
+      "features": [
+        "참여자·과제 행 추가 및 삭제",
+        "참여자별 총 참여율 100% 초과 경고",
+        "결과 복사 및 CSV 다운로드"
+      ],
+      "status": "completed"
+    },
+    {
+      "slug": "rd-research-allowance-allocation-calculator",
+      "title": "국가 R&D 연구수당 배분·상한(70%) 계산기",
+      "category": "R&D·행정·회계",
+      "description": "배분할 총액과 연구수당 계상액을 구분하고, 참여자별 기여도에 따른 배분 예시를 계산한다.",
+      "features": [
+        "기여도 비례 배분과 원 단위 잔액 조정",
+        "참여연구자 2명 이상일 때 계상액 기준 1인 70% 상한 검증",
+        "국가연구개발사업 연구개발비 사용 기준 제26조 안내 (https://www.law.go.kr/행정규칙/국가연구개발사업연구개발비사용기준)"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "vat-reverse-calculator",
+      "title": "부가가치세(VAT) 공급가액·세액 역산기",
+      "category": "R&D·행정·회계",
+      "description": "부가세 포함 합계에서 일반 과세 10% 기준 공급가액과 세액을 역산한다.",
+      "features": [
+        "합계에서 공급가액과 세액 분리",
+        "원 단위 절사·반올림 선택과 합계 보존",
+        "면세·영세율 적용 범위 구분"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "travel-expense-calculator",
+      "title": "출장비·여비 정산 계산기",
+      "category": "R&D·행정·회계",
+      "description": "기관에서 정한 일비·식비·숙박비와 실제 교통비·유류비를 합산한다.",
+      "features": [
+        "일비·식비·숙박비 항목별 수량 및 단가",
+        "주행 거리·연비·유가로 유류비 계산",
+        "항목별 정산 내역과 합계 복사"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "withholding-net-pay-calculator",
+      "title": "프리랜서(3.3%)·기타소득(8.8%) 실수령액 계산기",
+      "category": "R&D·행정·회계",
+      "description": "해당 원천징수 조건을 충족한 경우의 세전·세후 금액을 추정한다.",
+      "features": [
+        "세전·세후 양방향 계산",
+        "소득세와 지방소득세 분리",
+        "3.3% 및 필요경비 60%가 적용되는 해당 사례의 8.8% 프리셋과 적용 조건 설명"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "severance-annual-leave-calculator",
+      "title": "퇴직금·연차수당 간이 계산기",
+      "category": "R&D·행정·회계",
+      "description": "입퇴사일, 직전 3개월 임금, 통상임금과 미사용 연차일수로 예상액을 계산한다.",
+      "features": [
+        "재직일수와 직전 3개월의 일평균임금 산출",
+        "통상임금이 평균임금보다 높은 경우 퇴직금 산정에 반영",
+        "미사용 연차일수와 일 통상임금으로 연차수당 별도 계산"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "wgs84-dd-dms-converter",
+      "title": "WGS84 위경도 ↔ 도분초(DMS) 변환기",
+      "category": "공간·측량·공학",
+      "description": "같은 WGS84 좌표를 십진도(DD)와 도분초(DMS) 표기로 양방향 변환한다.",
+      "features": [
+        "위·경도 범위와 N/S/E/W 방향 검사",
+        "초의 자릿수 선택과 올림 처리",
+        "줄 단위 좌표 일괄 변환"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "gps-distance-bearing-calculator",
+      "title": "두 GPS 좌표 간 거리·방위각 계산기",
+      "category": "공간·측량·공학",
+      "description": "두 위경도 좌표의 대권거리 근삿값과 출발점 초기 방위각을 계산한다.",
+      "features": [
+        "Haversine 거리(m/km)",
+        "북쪽 기준 시계방향 초기 방위각",
+        "동일점·대척점의 방위각 예외 안내"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "map-scale-distance-converter",
+      "title": "도면 축척·실거리 변환기",
+      "category": "공간·측량·공학",
+      "description": "축척 1:N을 기준으로 도면 길이와 실제 수평거리를 양방향 변환한다.",
+      "features": [
+        "1:500~1:50,000 축척 프리셋과 직접 입력",
+        "mm·cm·m·km 단위 변환",
+        "개별 축척과 결과 복사"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "drone-gsd-swath-calculator",
+      "title": "항공·드론 촬영 GSD·촬영폭 계산기",
+      "category": "공간·측량·공학",
+      "description": "지면 기준 고도와 카메라 제원을 사용해 수직 촬영의 지상표본거리와 촬영폭을 추정한다.",
+      "features": [
+        "센서 폭과 높이·초점거리·촬영 고도·픽셀 해상도 입력",
+        "가로·세로 GSD(cm/px) 및 지상 촬영 범위 산출",
+        "평탄한 지형과 수직 촬영 가정 설명"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "slope-elevation-converter",
+      "title": "경사도·고저차 변환기",
+      "category": "공간·측량·공학",
+      "description": "수평거리와 고저차를 사용해 경사율, 각도, 수직:수평 비율을 변환한다.",
+      "features": [
+        "경사율(%)·각도(°)·1:N 상호 변환",
+        "수평거리와 경사에서 고저차 역산",
+        "평지·내리막·수직 케이스 처리"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "csv-to-json-converter",
+      "title": "CSV ↔ JSON 양방향 변환기",
+      "category": "개발·데이터",
+      "description": "헤더가 있는 구분 텍스트와 일관된 필드의 JSON 객체 배열을 브라우저에서 양방향 변환한다.",
+      "features": [
+        "쉼표·탭 감지 및 수동 선택",
+        "따옴표·이스케이프·인용 필드의 줄바꿈 처리",
+        "표 미리보기와 결과 파일 다운로드"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "json-formatter-validator",
+      "title": "JSON 포매터·유효성 검사·압축기",
+      "category": "개발·데이터",
+      "description": "JSON을 검사하고 지정한 들여쓰기로 정렬하거나 한 줄로 압축한다.",
+      "features": [
+        "시맨틱과 숫자 원문을 보존하는 들여쓰기와 압축",
+        "문법 오류 위치와 주변 내용 표시",
+        "유니코드와 이스케이프 처리"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "regex-tester",
+      "title": "정규표현식(Regex) 실시간 테스터",
+      "category": "개발·데이터",
+      "description": "브라우저 JavaScript 정규표현식과 플래그로 입력 텍스트의 일치 여부를 검증하고 캡처 결과를 확인한다.",
+      "features": [
+        "매칭 하이라이트와 캡처 그룹 표시",
+        "전화번호·사업자등록번호·이메일 형식 예시",
+        "브라우저 멈춤을 줄이는 작업 시간 제한 및 오류 안내"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "unix-timestamp-kst-converter",
+      "title": "Unix Timestamp ↔ 한국 시간(KST) 변환기",
+      "category": "개발·데이터",
+      "description": "Unix 타임스탬프와 한국 표준시 날짜·시각을 브라우저 시간대와 독립적으로 변환한다.",
+      "features": [
+        "초·밀리초 단위 선택",
+        "YYYY-MM-DD HH:mm:ss 양방향 변환",
+        "실재 날짜 검증 및 UTC+09:00 표준시 표시"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "base64-url-codec",
+      "title": "Base64·URL 인코더/디코더",
+      "category": "개발·데이터",
+      "description": "한글을 포함한 UTF-8 텍스트와 Base64 또는 URL 구성 요소 표기를 양방향 변환한다.",
+      "features": [
+        "UTF-8 Base64 및 Base64URL 지원",
+        "URL 구성 요소 인코딩과 디코딩",
+        "잘못된 데이터 검증 및 결과 복사"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "korean-text-byte-counter",
+      "title": "한국어 글자수·바이트(UTF-8/EUC-KR) 카운터",
+      "category": "일반 사무·문서",
+      "description": "한국어 텍스트의 글자·단어·줄 수와 UTF-8·EUC-KR 바이트를 센다.",
+      "features": [
+        "공백 포함·제외 글자 수와 집계 기준 설명",
+        "단어 수·줄 수·UTF-8 바이트 실시간 집계",
+        "EUC-KR 매핑 기준과 변환 불가 문자 표시"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "business-days-dday-calculator",
+      "title": "날짜·영업일(주말 제외)·D-Day 계산기",
+      "category": "일반 사무·문서",
+      "description": "두 날짜 사이의 일수와 월~금 일수를 세고, 기준일에서 원하는 일수만큼 이동한 날짜를 구한다.",
+      "features": [
+        "포함 기준 선택과 일수·평일 수 산출",
+        "기준일에서 달력 일수 또는 평일 수만큼 전후 이동",
+        "D-Day 표시와 공휴일 미반영 안내"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "file-transfer-time-calculator",
+      "title": "파일 용량·네트워크 전송 시간 계산기",
+      "category": "일반 사무·문서",
+      "description": "파일 용량과 대역폭으로 이론적인 전송 시간을 계산한다.",
+      "features": [
+        "MB·GB·TB와 MiB·GiB·TiB 구분",
+        "100 Mbps·1 Gbps·10 Gbps 프리셋",
+        "오버헤드가 제외된 예상 전송 시간 표시"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "text-line-toolkit",
+      "title": "텍스트 중복 줄 제거·정렬·일괄 치환기",
+      "category": "일반 사무·문서",
+      "description": "줄 단위로 텍스트를 정리하고 순서와 변경 방법을 직접 선택한다.",
+      "features": [
+        "중복·빈 줄 제거와 오름차순·내림차순 정렬",
+        "문자열 일괄 치환 및 접두사·접미사 추가",
+        "결과 미리보기와 처리된 줄 수 표시"
+      ],
+      "status": "pending"
+    },
+    {
+      "slug": "color-contrast-converter",
+      "title": "HEX ↔ RGB ↔ HSL 색상 변환·대비율 검사기",
+      "category": "일반 사무·문서",
+      "description": "색상 표기를 변환하고 전경색과 배경색의 WCAG 텍스트 대비율을 확인한다.",
+      "features": [
+        "HEX·RGB·HSL 상호 변환과 색상 미리보기",
+        "상대 휘도를 사용한 대비율 계산",
+        "일반·큰 글자의 WCAG AA·AAA 기준 개별 판정"
+      ],
+      "status": "pending"
+    }
+  ]
+}

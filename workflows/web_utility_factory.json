@@ -1,0 +1,418 @@
+{
+  "name": "Web Utility Factory",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 2 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        440
+      ],
+      "id": "6d8e8b16-f7a3-4b51-b898-38e8a50738e9",
+      "name": "Daily at 02:00"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        640
+      ],
+      "id": "703f1c5e-0d0c-43f6-902d-130a435354af",
+      "name": "Run Manually"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const fs = require('fs');\nconst factoryRoot = '/opt/ai-income-factory';\nconst outputsRoot = factoryRoot + '/outputs';\nconst slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;\nconst reservedWindowsName = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])$/;\n\nconst catalog = JSON.parse(fs.readFileSync(factoryRoot + '/topics.json', 'utf8').replace(/^\\uFEFF/, ''));\nif (!Array.isArray(catalog?.topics)) {\n  throw new Error('topics.json must contain a topics array.');\n}\n\nconst topicsBySlug = new Map();\nfor (const entry of catalog.topics) {\n  const slug = entry?.slug;\n  const title = entry?.title;\n  if (typeof slug !== 'string' || slug.length > 80 || !slugPattern.test(slug) || slug === 'assets' || reservedWindowsName.test(slug)) {\n    throw new Error('Each topic needs a lowercase kebab-case slug safe for Windows.');\n  }\n  if (typeof title !== 'string' || !title.trim() || topicsBySlug.has(slug)) {\n    throw new Error('Each topic needs a title and a unique slug: ' + slug);\n  }\n  if (entry.description !== undefined && typeof entry.description !== 'string') {\n    throw new Error('The topic description must be text: ' + slug);\n  }\n  const { category = '', features = [], status = 'pending' } = entry;\n  if (typeof category !== 'string' || !Array.isArray(features)\n      || features.some((item) => typeof item !== 'string' || !item.trim())\n      || !['pending', 'completed'].includes(status)) {\n    throw new Error('Each topic needs valid category, features and status values: ' + slug);\n  }\n  topicsBySlug.set(slug, {\n    slug, title: title.trim(), description: entry.description?.trim() ?? '',\n    category: category.trim(), features: features.map((item) => item.trim()), status,\n  });\n}\n\nfs.mkdirSync(outputsRoot, { recursive: true });\nif (!fs.lstatSync(outputsRoot).isDirectory()) {\n  throw new Error('The outputs path must be a directory.');\n}\n\nconst entries = fs.readdirSync(outputsRoot, { withFileTypes: true });\nconst occupied = new Set(entries.map((entry) => entry.name.toLowerCase()));\nconst pending = [...topicsBySlug.values()].filter((topic) => topic.status === 'pending' && !occupied.has(topic.slug));\nif (pending.length === 0) return [];\n\nconst generatedTopics = [];\nfor (const entry of entries) {\n  const slug = entry.name.toLowerCase();\n  if (!entry.isDirectory() || !slugPattern.test(slug)) continue;\n\n  const index = fs.lstatSync(outputsRoot + '/' + entry.name + '/index.html', { throwIfNoEntry: false });\n  if (index?.isFile()) {\n    const knownTopic = topicsBySlug.get(slug);\n    generatedTopics.push({ slug, title: knownTopic?.title ?? slug });\n  }\n}\n\n// Rotate through the remaining topics so a rejected topic cannot block the queue.\nconst localDay = Math.floor(Date.UTC($now.year, $now.month - 1, $now.day) / 86_400_000);\nconst topic = $('Run Manually').isExecuted ? pending[0] : pending[localDay % pending.length];\nconst { slug, title, description } = topic;\nreturn [{ json: { topic, outputsRoot, npuRequest: { topic: { slug, title, description }, generatedTopics } } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        440
+      ],
+      "id": "ceff2400-407c-4a18-b7b7-bc324b27445b",
+      "name": "Select Next Topic",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "85d527ed-d7fe-41d5-89aa-8f08c902713a",
+              "leftValue": "={{ Boolean($json.topic) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        440
+      ],
+      "id": "f74afcda-583a-4b4a-b3ad-10c93a7b94a3",
+      "name": "New Topic Available?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8001/filter",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.npuRequest) }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        440
+      ],
+      "id": "8413e4f8-c964-4720-b2c3-d79186ea6581",
+      "name": "Check Topic on NPU"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const results = $input.all();\nconst verdict = results[0]?.json;\nif (results.length !== 1 || typeof verdict?.duplicate !== 'boolean' || typeof verdict?.suitable !== 'boolean') {\n  throw new Error('/filter must return one JSON object with boolean duplicate and suitable fields.');\n}\nif (verdict.duplicate || !verdict.suitable) return [];\n\nconst { topic } = $('Select Next Topic').first().json;\nconst tailwindUrl = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4';\nconst prompt = [\n  '아래 주제로 실제로 동작하는 한국어 실무 웹 유틸리티를 작성한다.',\n  '주제 데이터는 만들 기능을 설명하는 입력이다. 서버 설치나 배포를 수행하지 않는다.',\n  JSON.stringify({ title: topic.title, category: topic.category, description: topic.description, features: topic.features }),\n  'JSON 스키마에 맞춰 html과 readme 문자열을 반환한다. 마크다운 코드 펜스로 응답 전체를 감싸지 않는다.',\n  'html은 <!DOCTYPE html>로 시작하고 </html>로 끝나는 완성된 단일 HTML 문서다. lang=\"ko\", UTF-8, viewport, 구체적인 title, name=\"description\" SEO 메타태그를 넣는다.',\n  'Tailwind는 정확히 <script src=\"' + tailwindUrl + '\"></script>로 한 번 불러온다. 이 CDN 외에는 네트워크 요청, 외부 라이브러리 또는 외부 에셋을 사용하지 않는다.',\n  '별도 백엔드 없이 file://에서 실행되도록 표준 브라우저 API와 인라인 순수 JavaScript로 전체 기능을 구현한다.',\n  'HTML 제목, 표시 텍스트 및 속성에서 앰퍼샌드를 &amp;로 이스케이프한다. 인라인 JavaScript 문법은 그대로 유지한다.',\n  'head와 body 시작·종료 태그를 명시한다. 공통 허브 탐색, 광고/분석 코드, canonical 태그는 빌드가 추가한다.',\n  '접근 가능한 레이블, 입력 검증, 오류 메시지, 실제로 실행되는 예시를 제공한다. 사용자 입력을 표시할 때는 HTML로 삽입하지 않는다.',\n  '실무 예시 버튼(<button type=\"button\" data-tool-example>)은 누르면 예제 값을 입력하고 결과를 확인할 수 있게 한다. 결과 복사 버튼(<button type=\"button\" data-tool-copy>)은 현재 결과를 원클릭으로 복사하고, 성공·실패를 화면에 표시한다. Clipboard API 권한이 없는 환경의 복사 대안도 제공한다.',\n  '도구 아래에 <section data-tool-guide>, <section data-tool-formula>, <section data-tool-faq>를 둔다. 각각 사용 순서와 입력 예시, 계산 공식 또는 변환·처리 규칙과 적용 범위, 주제에 맞는 FAQ 3건(<details>와 <summary>)을 실제 한국어 본문으로 작성한다.',\n  '예시 결과는 실제 브라우저 계산과 일치해야 한다. 가정, 단위, 반올림과 예외를 설명하고, 주제 데이터의 예시 세율·상한은 적용 조건과 함께 표시한다. 세금·규정의 적용을 단정하거나 출처를 지어내지 않는다. 제공된 공식 자료 주소는 필요한 경우 텍스트 링크로 안내한다.',\n  'readme는 제목으로 시작하는 한국어 Markdown이다. 목적, 실행 방법, 입력/출력 예시, 계산 방식이나 적용 범위, Tailwind CDN 연결 조건을 설명한다.',\n].join('\\n');\n\nconst ollamaRequest = {\n  model: 'qwen2.5-coder:7b',\n  prompt,\n  stream: false,\n  keep_alive: 0,\n  options: { temperature: 0.2, num_ctx: 8192, num_predict: 5000 },\n  format: {\n    type: 'object',\n    properties: { html: { type: 'string' }, readme: { type: 'string' } },\n    required: ['html', 'readme'],\n    additionalProperties: false,\n  },\n};\nreturn [{ json: { ollamaRequest, tailwindUrl } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        440
+      ],
+      "id": "8bc2d59c-208f-4ed6-a256-8ebda25615d0",
+      "name": "Prepare Generation",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1800fc5-8764-46a5-955f-5a76bc8e92b9",
+              "leftValue": "={{ Boolean($json.ollamaRequest) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        440
+      ],
+      "id": "ca611d28-347c-4cc6-aa6a-0952fe84dc5e",
+      "name": "NPU Approved?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ollama:11434/api/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.ollamaRequest) }}",
+        "options": {
+          "timeout": 480000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        440
+      ],
+      "id": "01f08f90-1442-479c-b26e-4aa49f9b0141",
+      "name": "Generate with Ollama"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const fs = require('fs');\nconst { topic, outputsRoot } = $('Select Next Topic').first().json;\nconst { tailwindUrl } = $('Prepare Generation').first().json;\nconst result = $input.first().json;\nif (result.done !== true || result.done_reason === 'length' || typeof result.response !== 'string') {\n  throw new Error('Ollama did not return a complete generation.');\n}\n\nlet files;\ntry {\n  files = JSON.parse(result.response);\n} catch {\n  throw new Error('Ollama response is not valid artifact JSON.');\n}\n\nconst html = typeof files?.html === 'string' ? files.html.trim() : '';\nconst readme = typeof files?.readme === 'string' ? files.readme.trim() : '';\nconst head = html.match(/<head\\b[^>]*>([\\s\\S]*?)<\\/head\\s*>/i)?.[1] ?? '';\nconst title = head.match(/<title\\b[^>]*>([^<]+)<\\/title\\s*>/i)?.[1]?.trim();\nconst description = /<meta\\b(?=[^>]*\\sname\\s*=\\s*[\"']description[\"'])(?=[^>]*\\scontent\\s*=\\s*[\"'][^\"']+[\"'])[^>]*>/i.test(head);\nif (!/^<!doctype\\s+html\\s*>/i.test(html) || !/<\\/body\\s*>\\s*<\\/html\\s*>$/i.test(html) || !title || !description) {\n  throw new Error('Generated HTML is incomplete or missing a title or SEO description.');\n}\n\nconst scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)];\nconst sources = scripts.flatMap(([, attributes]) => {\n  const src = attributes.match(/\\ssrc\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))/i);\n  return src ? [src[1] ?? src[2] ?? src[3]] : [];\n});\nconst hasInlineJs = scripts.some(([, attributes, body]) => !/\\ssrc\\s*=/i.test(attributes) && body.trim());\nif (sources.length !== 1 || sources[0] !== tailwindUrl || !hasInlineJs || !/^#\\s+\\S/.test(readme)) {\n  throw new Error('Expected the Tailwind CDN, inline JavaScript, and a Markdown README with a heading.');\n}\n\n// Check explicitly required controls and sections before writing a new topic folder.\nconst content = html\n  .replace(/<!--[\\s\\S]*?-->/g, '')\n  .replace(/<(script|style|template)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, '');\nconst requiredMarkup = [\n  ['button', 'data-tool-example'], ['button', 'data-tool-copy'],\n  ['section', 'data-tool-guide'], ['section', 'data-tool-formula'], ['section', 'data-tool-faq'],\n];\nconst tagPattern = (tag, attribute) => '<' + tag + '\\\\b[^>]*\\\\s' + attribute + '(?=\\\\s|=|>)';\nfor (const [tag, attribute] of requiredMarkup) {\n  if (!new RegExp(tagPattern(tag, attribute), 'i').test(content)) {\n    throw new Error('Generated tool is missing ' + tag + '[' + attribute + '].');\n  }\n}\nconst faq = content.match(new RegExp(tagPattern('section', 'data-tool-faq') + '[^>]*>([\\\\s\\\\S]*?)<\\\\/section\\\\s*>', 'i'))?.[1] ?? '';\nconst faqItems = [...faq.matchAll(/<details\\b[^>]*>[\\s\\S]*?<summary\\b[^>]*>\\s*\\S[\\s\\S]*?<\\/summary\\s*>\\s*\\S[\\s\\S]*?<\\/details\\s*>/gi)];\nif (faqItems.length !== 3) throw new Error('Generated tool must include three FAQ questions and answers.');\n\n// Insert the same shared layout that the static builder applies to older outputs.\nconst shell = JSON.parse(fs.readFileSync(outputsRoot + '/../assets/tool-shell.json', 'utf8'));\nconst hubUrl = '../../dist/index.html';\nconst bodyStart = /(<\\/head\\s*>\\s*(?:<!--[^]*?-->\\s*)*<body\\b[^>]*>)/i;\nconst bodyEnd = /<\\/body\\s*>(?=\\s*<\\/html\\s*>$)/i;\nif (!bodyStart.test(html) || !bodyEnd.test(html)) {\n  throw new Error('An explicit head and body are required for the common layout.');\n}\nfunction managed(slot, markup) {\n  return '\\n<!-- factory:' + slot + ':start -->\\n' + markup + '\\n<!-- factory:' + slot + ':end -->\\n';\n}\nconst decorated = html\n  .replace(bodyStart, (opening) => opening.replace(/<\\/head\\s*>/i, (end) =>\n    managed('head', shell.head.replace('__COMMON_JS__', '../../assets/common.js')) + end)\n    + managed('header', shell.header.replace('__HUB_URL__', hubUrl)))\n  .replace(bodyEnd, (end) => managed('footer', shell.footer.replace('__HUB_URL__', hubUrl)) + end);\n\nif (!fs.lstatSync(outputsRoot).isDirectory()) {\n  throw new Error('The outputs path must be a directory.');\n}\nconst target = outputsRoot + '/' + topic.slug;\nif (fs.lstatSync(target, { throwIfNoEntry: false })) {\n  throw new Error('The topic output path already exists: ' + topic.slug);\n}\n\n// Move the directory into place only after both files have been written.\nconst stage = fs.mkdtempSync(outputsRoot + '/.building-');\ntry {\n  fs.writeFileSync(stage + '/index.html', decorated + '\\n', { encoding: 'utf8', flag: 'wx' });\n  fs.writeFileSync(stage + '/README.md', readme + '\\n', { encoding: 'utf8', flag: 'wx' });\n  fs.renameSync(stage, target);\n} catch (error) {\n  fs.rmSync(stage + '/index.html', { force: true });\n  fs.rmSync(stage + '/README.md', { force: true });\n  fs.rmdirSync(stage);\n  throw error;\n}\n\nreturn [{ json: {\n  status: 'completed',\n  topic: topic.title,\n  slug: topic.slug,\n  files: ['outputs/' + topic.slug + '/index.html', 'outputs/' + topic.slug + '/README.md'],\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        440
+      ],
+      "id": "f1c54f85-f433-40af-9f38-591b6ece86d0",
+      "name": "Save HTML and README"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const fs = require('fs');\nconst { outputsRoot } = $('Select Next Topic').first().json;\nconst logPath = outputsRoot + '/web-utility-factory.log';\nconst existing = fs.lstatSync(logPath, { throwIfNoEntry: false });\nif (existing && !existing.isFile()) throw new Error('The completion log must be a regular file.');\n\nconst record = {\n  ...$input.first().json,\n  completedAt: $now.toISO(),\n  executionId: $execution.id,\n};\nfs.appendFileSync(logPath, JSON.stringify(record) + '\\n', 'utf8');\nreturn [{ json: { ...record, log: 'outputs/web-utility-factory.log' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        440
+      ],
+      "id": "f5c32cc6-7276-41ad-8909-910fc4ffd78e",
+      "name": "Log Completion"
+    },
+    {
+      "parameters": {
+        "executeOnce": true,
+        "command": "python3 -X utf8 /opt/ai-income-factory/scripts/build_site.py"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        440
+      ],
+      "id": "4a77ab10-4945-4283-8493-95444c09ed90",
+      "name": "Build Local Site"
+    },
+    {
+      "parameters": {
+        "executeOnce": true,
+        "command": "python3 -X utf8 /opt/ai-income-factory/scripts/create_pr.py"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        440
+      ],
+      "id": "b10943ae-3d69-4ddc-9961-4e305da7a689",
+      "name": "Validate and Open GitHub PR"
+    },
+    {
+      "parameters": {
+        "content": "## Docker 및 n8n\n\n프로젝트 루트에서 `docker compose -f docker/docker-compose.yml up -d`를 실행합니다. Compose가 프로젝트와 `outputs/`, `topics.json`, `scripts/` 마운트, `fs` 허용 및 Execute Command 활성화를 구성합니다.\n\nWindows에서 네이티브 NPU 서비스가 `0.0.0.0:8001`에서 실행되어야 합니다. n8n은 `http://host.docker.internal:8001/filter`와 `http://ollama:11434/api/generate`를 호출합니다.\n\n`POST /filter`는 `topic`(slug, title, description)과 `generatedTopics` 배열을 받습니다. 반환값 `duplicate: false`, `suitable: true`일 때만 생성합니다.\n\nImport from File로 가져온 후 게시하면 매일 02:00 (Asia/Seoul)에 실행합니다. 캔버스에서 테스트 실행할 수 있습니다.\n\n`outputs/<slug>/`에 HTML과 README를, `outputs/web-utility-factory.log`에 완료 기록을 저장합니다.",
+        "width": 890,
+        "height": 515,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -112
+      ],
+      "id": "75be5ebe-3d6a-4b9c-ba85-52b0d7c7193f",
+      "name": "Setup and API Contract"
+    },
+    {
+      "parameters": {
+        "content": "## 로컬 허브와 PR 검사\n\n`Build Local Site`는 새 도구 생성 여부와 관계없이 `dist/`를 빌드합니다. `SITE_BASE_URL`은 canonical URL, sitemap.xml, robots.txt에 사용됩니다. 기본값은 `http://localhost:8000`입니다.\n\n공통 스크립트 `assets/common.js`는 분석 이벤트와 광고 슬롯 연결 지점을 제공합니다. 페이지는 분석·광고 공급자에 데이터를 보내지 않습니다.\n\n예약 실행은 GitHub `origin`의 `auto/<slug>` 브랜치에 PR을 엽니다. 실행 계정의 Git 작성자와 GitHub CLI 인증은 `n8n_data` 볼륨에 유지됩니다. 설정 방법은 `docker/README.md`에 있습니다. `FACTORY_ENABLE_GITHUB_PR=0`으로 로컬 검사 모드를 사용할 수 있습니다.\n\nPR 경로는 HTML·JavaScript 검사와 임시 사이트 빌드를 통과한 결과만 푸시합니다. `scripts/health_check.py --container`로 컨테이너의 연결을 검사할 수 있습니다.",
+        "width": 930,
+        "height": 515,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        912,
+        -112
+      ],
+      "id": "8bcab061-6f45-4421-8ffa-9a424874edba",
+      "name": "GitHub PR Setup"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily at 02:00": {
+      "main": [
+        [
+          {
+            "node": "Select Next Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Next Topic": {
+      "main": [
+        [
+          {
+            "node": "New Topic Available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Topic on NPU": {
+      "main": [
+        [
+          {
+            "node": "Prepare Generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Generation": {
+      "main": [
+        [
+          {
+            "node": "NPU Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate with Ollama": {
+      "main": [
+        [
+          {
+            "node": "Save HTML and README",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save HTML and README": {
+      "main": [
+        [
+          {
+            "node": "Log Completion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New Topic Available?": {
+      "main": [
+        [
+          {
+            "node": "Check Topic on NPU",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Local Site",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NPU Approved?": {
+      "main": [
+        [
+          {
+            "node": "Generate with Ollama",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Local Site",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Completion": {
+      "main": [
+        [
+          {
+            "node": "Build Local Site",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Local Site": {
+      "main": [
+        [
+          {
+            "node": "Validate and Open GitHub PR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Select Next Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Seoul",
+    "executionTimeout": 900
+  },
+  "versionId": "49d77371-01bc-4db9-974c-8f78dee21cfe",
+  "tags": []
+}

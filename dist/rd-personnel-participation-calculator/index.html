@@ -1,12 +1,60 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>R&amp;D 인건비 참여율 계산기</title>
-    <meta name="description" content="월 기준액, 과제 참여율(%), 참여 개월 수를 입력해 월별 및 총 참여 인건비를 추정한다. 계산식과 반올림 기준을 표시한다." />
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>R&amp;D 인건비 참여율 계산기</title>
+  <meta name="description" content="여러 참여자와 과제의 월별·총 R&amp;D 인건비를 계산합니다. 참여자별 참여율 100% 초과를 확인하고 계산 결과를 복사하거나 CSV로 저장하세요.">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; background: #f2f6fa; color: #142339; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; line-height: 1.55; }
+    body > header, body > footer { padding: .8rem max(1.25rem, calc((100% - 68rem) / 2)); background: #102039; color: #fff; }
+    a { color: inherit; text-decoration: underline; text-underline-offset: .18em; }
+    main { width: min(100% - 2.5rem, 68rem); margin-inline: auto; padding-block: clamp(2rem, 5vw, 4rem); }
+    h1, h2, h3, legend { line-height: 1.2; font-weight: 750; }
+    h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.25rem); letter-spacing: -.045em; }
+    h2 { margin: 0 0 .7rem; font-size: 1.4rem; }
+    h3 { margin: 1.25rem 0 .6rem; font-size: 1.08rem; }
+    p { margin: 0 0 .8rem; }
+    .intro { max-width: 48rem; margin: .8rem 0 1.6rem; color: #43566e; }
+    .panel { margin-bottom: 1rem; background: #fff; border: 1px solid #cbd8e5; border-radius: .75rem; padding: clamp(1rem, 4vw, 1.6rem); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-block: .8rem; }
+    button, input { border: 1px solid #8195ad; border-radius: .4rem; background: #fff; color: inherit; font: inherit; }
+    button { padding: .45rem .8rem; font-weight: 650; cursor: pointer; }
+    button:hover:not(:disabled) { border-color: #064f86; background: #e8f2f9; }
+    button:disabled { opacity: .55; cursor: default; }
+    .primary, .primary:hover:not(:disabled) { background: #064f86; border-color: #064f86; color: #fff; }
+    :focus-visible { outline: 3px solid #0068ab; outline-offset: 3px; }
+    .entry { margin: 1rem 0; min-width: 0; border: 1px solid #cbd8e5; border-radius: .6rem; padding: .75rem; }
+    legend { padding-inline: .3rem; }
+    .fields { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.75rem), 1fr)); }
+    label { display: block; font-size: .9rem; font-weight: 650; }
+    input { display: block; width: 100%; min-width: 0; margin-top: .2rem; padding: .45rem .55rem; font-weight: 400; }
+    .remove { margin-top: .7rem; font-size: .9rem; }
+    .muted { color: #43566e; }
+    .table-scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { padding: .55rem; text-align: left; border-bottom: 1px solid #dae4ee; overflow-wrap: anywhere; }
+    th { font-size: .88rem; background: #edf4fa; }
+    .amount { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .good, .warning { display: inline-block; font-weight: 700; font-size: .87rem; padding: .2rem .5rem; border-radius: .35rem; }
+    .good { background: #e4f2ed; color: #174c39; }
+    .warning { background: #ffecdd; color: #7c2a05; }
+    .total { margin-block: .9rem; font-weight: 750; }
+    details { border-top: 1px solid #dae4ee; padding-block: .65rem; }
+    details p { margin: .55rem 0 0; }
+    summary { font-weight: 650; cursor: pointer; }
+    ul, ol { padding-inline-start: 1.4rem; }
+    ul { list-style: disc; }
+    ol { list-style: decimal; }
+    @media (max-width: 34rem) {
+      .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      table.detail { min-width: 36rem; }
+    }
+  </style>
 
 
 <!-- factory:head:start -->
@@ -14,49 +62,305 @@
 <link rel="canonical" href="https://ai-micro-utilities.pages.dev/rd-personnel-participation-calculator/index.html">
 <!-- factory:head:end -->
 </head>
-<body class="bg-gray-100 p-4">
+<body>
 <!-- factory:header:start -->
 <header class="border-b px-5 py-3"><nav aria-label="허브 탐색"><a href="../index.html" class="font-semibold underline underline-offset-4">웹 유틸리티 허브</a></nav></header>
 <!-- factory:header:end -->
 
 
+  <main>
+    <h1>R&amp;D 인건비 참여율 계산기</h1>
+    <p class="intro">여러 과제의 월별·총 참여 인건비를 계산하고, 같은 기간에 참여하는 인원별 합산 참여율을 확인하세요. 입력과 계산은 브라우저에서 처리됩니다.</p>
+    <section class="panel" aria-labelledby="input-title">
+      <h2 id="input-title">참여 내역 입력</h2>
+      <p class="muted">같은 사람의 과제를 여러 행에 입력하려면 이름을 동일하게 적으세요. 참여율 합산은 같은 기간에 겹치는 과제를 가정합니다.</p>
+      <form id="calculator">
+        <div class="actions">
+          <button type="button" id="add-row">참여 행 추가</button>
+          <button type="button" id="load-example" data-tool-example>실무 예시 입력</button>
+        </div>
+        <div id="entries"></div>
+        <div class="actions"><button class="primary" type="submit">계산하기</button></div>
+      </form>
+      <p id="status" class="muted" role="status" hidden></p>
+    </section>
 
-    <div class="max-w-md mx-auto bg-white p-6 shadow-lg rounded-lg">
-        <h1 class="text-2xl font-bold mb-4">R&amp;D 인건비 참여율 계산기</h1>
-        <form id="calcForm" class="space-y-4">
-            <div class="mb-3">
-                <label for="monthlyBudget" class="block text-sm font-medium text-gray-700">월 기준액 (만원)</label>
-                <input type="number" id="monthlyBudget" name="monthlyBudget" min="0" step="any" required class="mt-1 block w-full border border-gray-300 rounded-md py-2 px-3 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
-            </div>
-            <div class="mb-3">
-                <label for="participationRate" class="block text-sm font-medium text-gray-700">과제 참여율 (%)</label>
-                <input type="number" id="participationRate" name="participationRate" min="0" max="100" step="any" required class="mt-1 block w-full border border-gray-300 rounded-md py-2 px-3 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
-            </div>
-            <div class="mb-3">
-                <label for="participationMonths" class="block text-sm font-medium text-gray-700">참여 개월 수</label>
-                <input type="number" id="participationMonths" name="participationMonths" min="1" step="1" required class="mt-1 block w-full border border-gray-300 rounded-md py-2 px-3 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
-            </div>
-            <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">계산하기</button>
-        </form>
-        <div id="result" class="mt-6 text-center" aria-live="polite"></div>
-        <p class="mt-4 text-sm text-gray-700">월별 인건비 = 월 기준액 × 참여율 ÷ 100.<br>총 인건비 = 월별 인건비 × 참여 개월 수. 각 결과는 만원 단위로 소수점 둘째 자리까지 표시합니다.</p>
-    </div>
-    <script>
-        document.getElementById('calcForm').addEventListener('submit', function(event) {
-            event.preventDefault();
-            const monthlyBudget = parseFloat(document.getElementById('monthlyBudget').value);
-            const participationRate = parseFloat(document.getElementById('participationRate').value);
-            const participationMonths = parseInt(document.getElementById('participationMonths').value);
-            if (isNaN(monthlyBudget) || isNaN(participationRate) || isNaN(participationMonths)) {
-                document.getElementById('result').innerText = '올바른 숫자를 입력해주세요.';
-                return;
-            }
-            const monthlyCost = monthlyBudget * participationRate / 100;
-            const totalCost = monthlyCost * participationMonths;
-            document.getElementById('result').innerText = `월별 참여 인건비: ${monthlyCost.toFixed(2)}만원, 총 참여 인건비: ${totalCost.toFixed(2)}만원`;
-        });
-    </script>
+    <section class="panel" id="results" aria-labelledby="result-title" hidden>
+      <h2 id="result-title">계산 결과</h2>
+      <div class="actions">
+        <button type="button" id="copy-results" data-tool-copy>결과 복사</button>
+        <button type="button" id="download-csv">CSV 다운로드</button>
+      </div>
+      <p id="export-status" role="status" class="muted" hidden></p>
+      <p class="total">전체 참여 인건비 <output id="grand-total"></output>만 원</p>
+      <h3 id="person-title">참여자별 합산 참여율</h3>
+      <div class="table-scroll" role="region" tabindex="0" aria-labelledby="person-title">
+        <table>
+          <thead><tr><th scope="col">참여자</th><th scope="col" class="amount">합산 참여율</th><th scope="col">확인</th></tr></thead>
+          <tbody id="participation-results"></tbody>
+        </table>
+      </div>
+      <h3 id="project-title">과제별 참여 인건비</h3>
+      <div class="table-scroll" role="region" tabindex="0" aria-labelledby="project-title">
+        <table class="detail">
+          <thead><tr><th scope="col">참여자</th><th scope="col">과제</th><th scope="col" class="amount">참여율</th><th scope="col" class="amount">개월</th><th scope="col" class="amount">월 인건비(만 원)</th><th scope="col" class="amount">총 인건비(만 원)</th></tr></thead>
+          <tbody id="project-results"></tbody>
+        </table>
+      </div>
+    </section>
 
+    <section class="panel" aria-labelledby="guide-title" data-tool-guide>
+      <h2 id="guide-title">사용법</h2>
+      <ol>
+        <li>참여자와 과제의 조합마다 한 행을 추가합니다.</li>
+        <li>월 기준액은 만 원 단위로, 참여율은 0~100% 사이로, 참여 기간은 1개월 이상으로 입력합니다.</li>
+        <li>계산하기를 누르고 인원별 합산 참여율과 과제별 인건비를 확인합니다. 결과는 텍스트로 복사하거나 CSV로 저장할 수 있습니다.</li>
+      </ol>
+    </section>
+    <section class="panel" aria-labelledby="formula-title" data-tool-formula>
+      <h2 id="formula-title">계산 공식</h2>
+      <ul>
+        <li>월 참여 인건비 = 월 기준액 × 참여율 ÷ 100</li>
+        <li>과제별 총 인건비 = 월 참여 인건비 × 참여 개월 수</li>
+        <li>전체 총 인건비 = 입력한 각 행의 과제별 총 인건비 합계</li>
+      </ul>
+      <p class="muted">중간 계산값을 반올림하지 않고 각 최종 표시 금액을 만 원 단위 소수점 둘째 자리까지 반올림합니다. 표시된 개별 금액의 합과 전체 금액에는 반올림 차이가 생길 수 있습니다.</p>
+    </section>
+    <section class="panel" aria-labelledby="example-title">
+      <h2 id="example-title">실무 입력 예시</h2>
+      <p>예시에서 김연구는 과제 A에 월 300만 원 기준으로 60%씩 3개월, 과제 B에 같은 기준으로 50%씩 2개월 참여합니다. 각 과제 인건비는 540만 원과 300만 원입니다. 두 과제가 같은 시기에 겹치므로 합산 110%에 경고가 표시됩니다.</p>
+      <p>이개발이 과제 A에 월 250만 원 기준으로 40%씩 4개월 참여하면 400만 원이 더해져 전체 금액은 1,240만 원입니다. 위의 실무 예시 입력 버튼으로 이 결과를 확인할 수 있습니다.</p>
+    </section>
+    <section class="panel" aria-labelledby="faq-title" data-tool-faq>
+      <h2 id="faq-title">자주 묻는 질문</h2>
+      <details><summary>한 사람이 여러 과제에 참여하면 어떻게 입력하나요?</summary><p>과제마다 행을 추가하고 참여자 이름을 동일하게 적으세요. 동명이인은 사번을 덧붙이는 등 이름을 구분해 입력하세요.</p></details>
+      <details><summary>과제의 참여 기간이 서로 겹치지 않아도 경고가 표시되나요?</summary><p>이 도구는 시작일과 종료일을 받지 않으므로 같은 이름으로 입력한 모든 행의 참여율을 합산합니다. 실제 중복 여부를 확인하려면 같은 시기에 겹치는 과제끼리 묶어 계산하세요.</p></details>
+      <details><summary>계산 결과를 공식 집행액으로 사용해도 되나요?</summary><p>이 결과는 입력한 기준액·참여율·개월 수에 따른 추정치입니다. 실제 집행 전에는 적용 사업 지침과 소속기관의 인건비 계상 기준, 원 단위 처리 기준을 확인하세요.</p></details>
+    </section>
+  </main>
+
+  <template id="row-template">
+    <fieldset class="entry">
+      <legend></legend>
+      <div class="fields">
+        <label>참여자<input name="person" autocomplete="off" maxlength="80" required></label>
+        <label>과제<input name="project" autocomplete="off" maxlength="120" required></label>
+        <label>월 기준액(만 원)<input name="base" type="number" inputmode="decimal" min="0" max="100000000" step="0.01" required></label>
+        <label>참여율(%)<input name="rate" type="number" inputmode="decimal" min="0" max="100" step="0.01" required></label>
+        <label>참여 개월 수<input name="months" type="number" inputmode="numeric" min="1" max="1200" step="1" required></label>
+      </div>
+      <button type="button" class="remove">행 삭제</button>
+    </fieldset>
+  </template>
+  <script>
+    const form = document.querySelector('#calculator');
+    const entries = document.querySelector('#entries');
+    const template = document.querySelector('#row-template');
+    const resultPanel = document.querySelector('#results');
+    const status = document.querySelector('#status');
+    const exportStatus = document.querySelector('#export-status');
+    const addButton = document.querySelector('#add-row');
+    const money = new Intl.NumberFormat('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const percent = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 });
+    const exportHeader = ['참여자', '과제', '월 기준액(만 원)', '참여율(%)', '참여 개월 수', '월 인건비(만 원)', '총 인건비(만 원)', '참여자 합산 참여율(%)', '확인'];
+    const example = [
+      { person: '김연구', project: '과제 A', base: 300, rate: 60, months: 3 },
+      { person: '김연구', project: '과제 B', base: 300, rate: 50, months: 2 },
+      { person: '이개발', project: '과제 A', base: 250, rate: 40, months: 4 },
+    ];
+    let report;
+
+    function announce(element, message) {
+      element.hidden = !message;
+      element.textContent = message;
+    }
+
+    function invalidate() {
+      if (report) announce(status, '입력이 바뀌었습니다. 계산하기를 다시 누르세요.');
+      report = undefined;
+      resultPanel.hidden = true;
+      announce(exportStatus, '');
+    }
+
+    function refreshRows() {
+      Array.from(entries.children).forEach((row, index, rows) => {
+        const title = `참여 내역 ${index + 1}`;
+        row.querySelector('legend').textContent = title;
+        const remove = row.querySelector('.remove');
+        remove.setAttribute('aria-label', `${title} 삭제`);
+        remove.disabled = rows.length === 1;
+      });
+    }
+
+    function appendRow(values = {}) {
+      const row = template.content.firstElementChild.cloneNode(true);
+      for (const input of row.querySelectorAll('input')) {
+        input.value = values[input.name] ?? '';
+      }
+      row.querySelector('.remove').addEventListener('click', () => {
+        const neighbour = row.nextElementSibling ?? row.previousElementSibling;
+        row.remove();
+        refreshRows();
+        invalidate();
+        (neighbour?.querySelector('input') ?? addButton).focus();
+      });
+      entries.append(row);
+      return row;
+    }
+
+    function readEntry(row) {
+      const field = (name) => row.querySelector(`[name="${name}"]`);
+      const person = field('person').value.trim();
+      const project = field('project').value.trim();
+      const base = field('base').valueAsNumber;
+      const rate = field('rate').valueAsNumber;
+      const months = field('months').valueAsNumber;
+      const monthly = base * rate / 100;
+      return { person, project, base, rate, months, monthly, total: monthly * months };
+    }
+
+    function drawRow(body, cells) {
+      const row = body.insertRow();
+      for (const [text, style] of cells) {
+        const cell = row.insertCell();
+        if (style === 'good' || style === 'warning') {
+          const badge = document.createElement('span');
+          badge.className = style;
+          badge.textContent = text;
+          cell.append(badge);
+        } else {
+          cell.textContent = text;
+          if (style) cell.className = style;
+        }
+      }
+    }
+
+    function calculate(event) {
+      event.preventDefault();
+      for (const field of entries.querySelectorAll('[name="person"], [name="project"]')) {
+        if (!field.value.trim()) {
+          field.setCustomValidity('공백을 제외한 이름을 입력하세요.');
+          field.reportValidity();
+          return;
+        }
+      }
+      const projects = Array.from(entries.children, readEntry);
+      const people = new Map();
+      for (const project of projects) {
+        const key = project.person.normalize('NFKC').toLowerCase();
+        if (!people.has(key)) people.set(key, { name: project.person, ratePoints: 0 });
+        const person = people.get(key);
+        person.ratePoints += Math.round(project.rate * 100);
+        project.group = person;
+      }
+      const total = projects.reduce((sum, project) => sum + project.total, 0);
+      const peopleBody = document.querySelector('#participation-results');
+      const projectBody = document.querySelector('#project-results');
+      peopleBody.replaceChildren();
+      projectBody.replaceChildren();
+      let warnings = 0;
+      for (const person of people.values()) {
+        const over = person.ratePoints > 10000;
+        warnings += Number(over);
+        drawRow(peopleBody, [[person.name], [`${percent.format(person.ratePoints / 100)}%`, 'amount'], [over ? '100% 초과' : '100% 이하', over ? 'warning' : 'good']]);
+      }
+      for (const project of projects) {
+        drawRow(projectBody, [[project.person], [project.project], [`${percent.format(project.rate)}%`, 'amount'], [project.months, 'amount'], [money.format(project.monthly), 'amount'], [money.format(project.total), 'amount']]);
+      }
+      report = { projects, total };
+      document.querySelector('#grand-total').value = money.format(total);
+      resultPanel.hidden = false;
+      announce(status, warnings ? `계산 완료. 총 참여율이 100%를 초과한 참여자가 ${warnings}명입니다.` : '계산을 완료했습니다.');
+      announce(exportStatus, '');
+    }
+
+    function exportRows(current, formatMoney) {
+      return current.projects.map((project) => [
+        project.person, project.project, project.base, project.rate, project.months,
+        formatMoney(project.monthly), formatMoney(project.total), project.group.ratePoints / 100,
+        project.group.ratePoints > 10000 ? '100% 초과' : '100% 이하',
+      ]);
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return;
+        } catch (error) {
+          if (error.name !== 'NotAllowedError' && error.name !== 'SecurityError') throw error;
+        }
+      }
+      const previousFocus = document.activeElement;
+      const temporary = document.createElement('textarea');
+      temporary.value = text;
+      temporary.readOnly = true;
+      temporary.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+      document.body.append(temporary);
+      temporary.select();
+      try {
+        if (!document.execCommand('copy')) throw new Error('Copy was blocked.');
+      } finally {
+        temporary.remove();
+        previousFocus?.focus();
+      }
+    }
+
+    function csvField(value) {
+      let text = String(value);
+      if (typeof value === 'string' && /^[\s\u0000-\u001f]*[=+@-]/.test(text)) text = "'" + text;
+      return '"' + text.replaceAll('"', '""') + '"';
+    }
+
+    addButton.addEventListener('click', () => {
+      appendRow().querySelector('input').focus();
+      refreshRows();
+      invalidate();
+    });
+    document.querySelector('#load-example').addEventListener('click', () => {
+      entries.replaceChildren();
+      for (const values of example) appendRow(values);
+      refreshRows();
+      invalidate();
+      form.requestSubmit();
+    });
+    form.addEventListener('input', (event) => {
+      event.target.setCustomValidity('');
+      invalidate();
+    });
+    form.addEventListener('submit', calculate);
+    document.querySelector('#copy-results').addEventListener('click', async () => {
+      if (!report) return;
+      const current = report;
+      const rows = [exportHeader, ...exportRows(current, (value) => money.format(value))];
+      const text = rows.map((row) => row.join('\t')).join('\n') + `\n전체 참여 인건비\t${money.format(current.total)}만 원`;
+      try {
+        await copyText(text);
+        if (report === current) announce(exportStatus, '계산 결과를 복사했습니다.');
+      } catch {
+        if (report === current) announce(exportStatus, '클립보드에 복사하지 못했습니다. CSV로 저장할 수 있습니다.');
+      }
+    });
+    document.querySelector('#download-csv').addEventListener('click', () => {
+      if (!report) return;
+      const plainMoney = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
+      const rows = [exportHeader, ...exportRows(report, (value) => plainMoney.format(value)),
+        ['전체 합계', '', '', '', '', '', plainMoney.format(report.total), '', '']];
+      const csv = '\uFEFF' + rows.map((row) => row.map(csvField).join(',')).join('\r\n') + '\r\n';
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'rd-personnel-participation.csv';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      announce(exportStatus, 'CSV 다운로드를 시작했습니다.');
+    });
+
+    appendRow();
+    refreshRows();
+  </script>
 
 
 <!-- factory:footer:start -->
