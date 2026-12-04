@@ -6,6 +6,9 @@
   <title>웹 유틸리티 허브</title>
   <meta name="description" content="계산기와 파일 변환기 등 브라우저에서 바로 쓰는 실무 웹 도구 모음입니다.">
   <link rel="canonical" href="https://ai-micro-utilities.pages.dev/">
+  <meta property="og:title" content="웹 유틸리티 허브">
+  <meta property="og:description" content="계산기와 파일 변환기 등 브라우저에서 바로 쓰는 실무 웹 도구 모음입니다.">
+  <meta property="og:url" content="https://ai-micro-utilities.pages.dev/">
   <meta name="google-site-verification" content="BOFH_iXdhu3i0qKdDl_t11gHdVlbVOfqE8YlWQNpHOY">
   <meta name="naver-site-verification" content="d9c83499ee0d12b599785a532c983803a36e2e31">
   <script src="assets/common.js" defer></script>
@@ -31,6 +34,9 @@
     .card p { line-height:1.55; color:#43566e; margin:0 0 .65rem; }
     .slug { color:#52657b; font-size:.875rem; overflow-wrap:anywhere; }
     .empty { padding:1rem 1.25rem; border:1px dashed #91a5bd; border-radius:.75rem; }
+    footer { border-top:1px solid #cbd8e5; padding:1.25rem; }
+    .site-links { display:flex; flex-wrap:wrap; gap:.5rem 1rem; }
+    .site-links a { color:#064f86; text-underline-offset:.2em; }
   </style>
 </head>
 <body>
@@ -43,5 +49,9 @@
     <p class="empty" data-tool-empty hidden>아직 등록된 도구가 없습니다.</p>
     <div data-ad-slot="hub-footer" hidden></div>
   </div></main>
+  <footer><div class="wrap"><nav class="site-links flex flex-wrap gap-x-4 gap-y-2" aria-label="사이트 정보">
+    <a href="privacy.html">개인정보처리방침</a>
+    <a href="about.html">사이트 소개·문의</a>
+  </nav></div></footer>
 </body>
 </html>
