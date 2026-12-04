@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: http://localhost:8000/sitemap.xml
+Sitemap: https://ai-micro-utilities.pages.dev/sitemap.xml
