@@ -8,6 +8,7 @@ import os
 import re
 import sys
 import xml.etree.ElementTree as ET
+from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -15,8 +16,26 @@ from urllib.parse import quote, urlsplit, urlunsplit
 
 
 DESCRIPTION = "계산기와 파일 변환기 등 브라우저에서 바로 쓰는 실무 웹 도구 모음입니다."
+HUB_TITLE = "웹 유틸리티 허브"
 MARKER = ".web-utility-factory"
-MANAGED = re.compile(r"<!-- factory:(head|header|footer):start -->.*?<!-- factory:\1:end -->", re.DOTALL)
+MANAGED = re.compile(r"<!-- factory:(head|header|related|footer):start -->.*?<!-- factory:\1:end -->", re.DOTALL)
+OG_FIELDS = {"og:title", "og:description", "og:url"}
+INFO_PAGES = {
+    "privacy.html": ("개인정보처리방침", "도구 입력값의 처리, 접속 정보, 쿠키와 광고 운영 방식에 관한 안내입니다.", """
+    <h2>도구 입력값</h2>
+    <p>계산기와 변환기에 입력한 값이나 선택한 파일은 사용자의 브라우저에서 처리합니다. 사이트는 도구 입력값을 서버로 전송하거나 보관하지 않습니다. 복사한 결과나 다운로드한 파일은 사용자의 기기에서 직접 관리할 수 있습니다.</p>
+    <h2>사이트 접속 정보</h2>
+    <p>페이지와 일부 화면 스타일을 제공하는 Cloudflare Pages와 jsDelivr에 접속할 때는 IP 주소, 요청 주소, 브라우저 정보가 해당 서비스에 전달될 수 있습니다. 자세한 처리 방식은 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 개인정보처리방침</a>과 <a href="https://www.jsdelivr.com/terms/privacy-policy">jsDelivr 개인정보처리방침</a>에서 확인할 수 있습니다.</p>
+    <h2>쿠키와 광고</h2>
+    <p>현재 이 사이트는 자체적으로 광고용 또는 방문 분석용 쿠키를 설정하거나 광고를 송출하지 않습니다. 광고나 방문 분석 서비스를 도입할 경우, 이용하는 업체와 쿠키 사용 목적, 선택 방법을 이 페이지에 안내합니다.</p>
+    <h2>개인정보 관련 문의</h2>
+    <p>문의 방법은 <a href="about.html#contact">사이트 소개·문의</a>에서 확인할 수 있습니다. 공개 문의에는 개인정보나 실제 작업 자료를 올리지 마세요.</p>"""),
+    "about.html": ("사이트 소개·문의", "웹 유틸리티 허브에서 제공하는 도구의 용도와 오류 제보·기능 제안 방법을 소개합니다.", """
+    <h2>웹 유틸리티 허브</h2>
+    <p>연구·행정, 측량·공학, 개발·데이터, 일반 사무에 필요한 계산기와 변환기를 모았습니다. 브라우저에서 도구를 열고, 각 도구에 표시된 사용법과 입력 예시로 계산·변환 기준을 확인할 수 있습니다.</p>
+    <h2 id="contact">문의와 오류 제보</h2>
+    <p><a href="https://github.com/sunclq08/ai-micro-utilities/issues">GitHub 이슈</a>에서 오류를 제보하거나 새 도구를 제안할 수 있습니다. 도구 이름, 재현 순서, 기대한 결과를 알려주세요. 공개 이슈에는 개인을 식별할 수 있는 입력값, 업무 원본이나 연락처를 올리지 마세요.</p>"""),
+}
 
 
 class Document(HTMLParser):
@@ -27,7 +46,7 @@ class Document(HTMLParser):
         self.in_title = False
         self.description = ""
         self.head_end = self.body_start = self.body_end = None
-        self.canonicals = []
+        self.metadata_edits = []
         self.feed(source)
         self.close()
 
@@ -41,10 +60,13 @@ class Document(HTMLParser):
         attributes = {name: value or "" for name, value in attrs}
         if tag == "title":
             self.in_title = True
-        elif tag == "meta" and attributes.get("name", "").lower() == "description":
-            self.description = self.description or attributes.get("content", "")
+        elif tag == "meta" and self.head_end is None:
+            if attributes.get("name", "").lower() == "description":
+                self.description = self.description or attributes.get("content", "")
+            if OG_FIELDS.intersection(attributes.get(attr, "").lower() for attr in ("property", "name")):
+                self.metadata_edits.append((start, end, ""))
         elif tag == "link" and "canonical" in attributes.get("rel", "").lower().split():
-            self.canonicals.append((start, end, ""))
+            self.metadata_edits.append((start, end, ""))
         elif tag == "body" and self.body_start is None:
             self.body_start = end
 
@@ -61,6 +83,26 @@ class Document(HTMLParser):
             self.title += data
 
 
+@dataclass(frozen=True)
+class Tool:
+    slug: str
+    category: str
+    source: str
+    document: Document
+
+    @property
+    def directory_url(self):
+        return quote(self.slug, safe="") + "/"
+
+    @property
+    def title(self):
+        return " ".join(self.document.title.split()) or self.slug.replace("-", " ")
+
+    @property
+    def description(self):
+        return " ".join(self.document.description.split())
+
+
 def base_url():
     parsed = urlsplit(os.environ.get("SITE_BASE_URL", "http://localhost:8000").strip())
     if (parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username is not None
@@ -75,38 +117,55 @@ def managed(slot, markup):
     return f"\n<!-- factory:{slot}:start -->\n{markup}\n<!-- factory:{slot}:end -->\n"
 
 
-def tool_page(source, shell, canonical, folder):
-    source = MANAGED.sub("", source)
-    document = Document(source)
+def page_metadata(title, description, canonical):
+    tags = (f'<link rel="canonical" href="{html.escape(canonical)}">',) + tuple(
+        f'<meta property="{name}" content="{html.escape(value)}">'
+        for name, value in (("og:title", title), ("og:description", description), ("og:url", canonical))
+    )
+    return "\n  ".join(tags)
+
+
+def info_links(prefix=""):
+    links = "\n    ".join(f'<a href="{prefix}{name}">{title}</a>' for name, (title, _, _) in INFO_PAGES.items())
+    return f'<nav class="site-links flex flex-wrap gap-x-4 gap-y-2" aria-label="사이트 정보">\n    {links}\n  </nav>'
+
+
+def tool_page(tool, shell, canonical, related):
+    source, document = tool.source, tool.document
     if (document.head_end is None or document.body_start is None or document.body_end is None
             or not document.head_end < document.body_start <= document.body_end):
-        raise ValueError(f"outputs/{folder}/index.html needs a head and an explicit body with closing tags.")
+        raise ValueError(f"outputs/{tool.slug}/index.html needs a head and an explicit body with closing tags.")
 
     head = shell["head"].replace("__COMMON_JS__", "../assets/common.js")
-    head += f'\n<link rel="canonical" href="{html.escape(canonical)}">'
+    head += "\n" + page_metadata(tool.title, tool.description or f"{tool.title}을 브라우저에서 이용하세요.", canonical)
     header = shell["header"].replace("__HUB_URL__", "../index.html")
     footer = shell["footer"].replace("__HUB_URL__", "../index.html")
-    edits = document.canonicals + [
+    footer = footer.replace("</footer>", "\n  " + info_links("../") + "\n</footer>")
+    after_tool = managed("footer", footer)
+    if related:
+        links = "\n".join(f'  <li><a href="../{alt.directory_url}index.html" class="underline">{html.escape(alt.title)}</a></li>' for alt in related)
+        after_tool = managed("related", '<section class="mx-auto max-w-5xl px-5 py-6" aria-labelledby="related-tools-title" data-related-tools>\n'
+                             '<h2 id="related-tools-title" class="mb-2 text-lg font-semibold">관련 도구</h2>\n'
+                             f'<ul class="list-disc space-y-1 pl-5">\n{links}\n</ul>\n</section>') + after_tool
+    edits = document.metadata_edits + [
         (document.head_end, document.head_end, managed("head", head)),
-        (document.body_end, document.body_end, managed("footer", footer)),
+        (document.body_end, document.body_end, after_tool),
         (document.body_start, document.body_start, managed("header", header)),
     ]
     for start, end, replacement in sorted(edits, key=lambda edit: edit[:2], reverse=True):
         source = source[:start] + replacement + source[end:]
-    title = " ".join(document.title.split()) or folder.replace("-", " ")
-    description = " ".join(document.description.split())
-    return source, title, description
+    return source
 
 
-def hub_page(cards, canonical, verification):
+def hub_page(tools, canonical, verification):
     cards_html = "\n".join(
         '<li class="card" data-tool-card>'
-        f'<a href="{html.escape(link)}"><h2>{html.escape(title)}</h2></a>'
-        + (f'<p>{html.escape(description)}</p>' if description else "")
-        + f'<span class="slug">{html.escape(slug)}</span></li>'
-        for title, description, link, slug in cards
+        f'<a href="{tool.directory_url}index.html"><h2>{html.escape(tool.title)}</h2></a>'
+        + (f'<p>{html.escape(tool.description)}</p>' if tool.description else "")
+        + f'<span class="slug">{html.escape(tool.slug)}</span></li>'
+        for tool in tools
     )
-    empty = ' hidden' if cards else ''
+    empty = ' hidden' if tools else ''
     verification_tags = "".join(
         f'\n  <meta name="{html.escape(name)}" content="{html.escape(token)}">'
         for name, token in verification.items()
@@ -116,9 +175,9 @@ def hub_page(cards, canonical, verification):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>웹 유틸리티 허브</title>
+  <title>{HUB_TITLE}</title>
   <meta name="description" content="{DESCRIPTION}">
-  <link rel="canonical" href="{html.escape(canonical)}">{verification_tags}
+  {page_metadata(HUB_TITLE, DESCRIPTION, canonical)}{verification_tags}
   <script src="assets/common.js" defer></script>
   <style>
     :root {{ color-scheme:light; font-family:system-ui,sans-serif; color:#142339; background:#f2f6fa; }}
@@ -142,21 +201,72 @@ def hub_page(cards, canonical, verification):
     .card p {{ line-height:1.55; color:#43566e; margin:0 0 .65rem; }}
     .slug {{ color:#52657b; font-size:.875rem; overflow-wrap:anywhere; }}
     .empty {{ padding:1rem 1.25rem; border:1px dashed #91a5bd; border-radius:.75rem; }}
+    footer {{ border-top:1px solid #cbd8e5; padding:1.25rem; }}
+    .site-links {{ display:flex; flex-wrap:wrap; gap:.5rem 1rem; }}
+    .site-links a {{ color:#064f86; text-underline-offset:.2em; }}
   </style>
 </head>
 <body>
-  <header><div class="wrap"><h1>웹 유틸리티 허브</h1><p>{DESCRIPTION}</p></div></header>
+  <header><div class="wrap"><h1>{HUB_TITLE}</h1><p>{DESCRIPTION}</p></div></header>
   <main><div class="wrap">
     <label for="tool-search">도구 검색</label>
     <input id="tool-search" type="search" placeholder="예: 계산기, CSV" autocomplete="off" data-tool-search>
-    <p class="status" data-tool-status role="status">{len(cards)}개 도구</p>
+    <p class="status" data-tool-status role="status">{len(tools)}개 도구</p>
     <ul aria-label="웹 도구" id="tool-list">{cards_html}</ul>
     <p class="empty" data-tool-empty{empty}>아직 등록된 도구가 없습니다.</p>
     <div data-ad-slot="hub-footer" hidden></div>
   </div></main>
+  <footer><div class="wrap">{info_links()}</div></footer>
 </body>
 </html>
 """
+
+
+def info_page(title, description, content, canonical):
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{html.escape(title)}</title>
+  <meta name="description" content="{html.escape(description)}">
+  {page_metadata(title, description, canonical)}
+  <style>
+    :root {{ color-scheme:light; font-family:system-ui,sans-serif; color:#142339; background:#f2f6fa; }}
+    body {{ margin:0; line-height:1.65; }}
+    header, footer {{ background:#102039; color:#fff; padding:1rem 1.25rem; }}
+    .wrap {{ width:min(100%,46rem); margin-inline:auto; }}
+    main {{ padding:2rem 1.25rem 3rem; }}
+    article {{ background:#fff; border:1px solid #cbd8e5; border-radius:.75rem; padding:clamp(1rem,5vw,2rem); }}
+    h1 {{ margin:0; font-size:clamp(1.65rem,5vw,2.55rem); letter-spacing:-.04em; }}
+    h2 {{ margin:1.5rem 0 .35rem; font-size:1.2rem; }}
+    p {{ margin:0; }}
+    a {{ color:inherit; text-underline-offset:.2em; }}
+    article a {{ color:#064f86; }}
+    :focus-visible {{ outline:3px solid currentColor; outline-offset:4px; }}
+    .site-links {{ display:flex; flex-wrap:wrap; gap:.5rem 1rem; }}
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><a href="index.html">{HUB_TITLE}</a></div></header>
+  <main><div class="wrap"><article>
+    <h1>{html.escape(title)}</h1>{content}
+  </article></div></main>
+  <footer><div class="wrap">{info_links()}</div></footer>
+</body>
+</html>
+"""
+
+
+def load_categories(root):
+    catalog = root / "topics.json"
+    if not catalog.is_file():
+        return {}
+    return {
+        item["slug"]: item["category"].strip()
+        for item in json.loads(catalog.read_text(encoding="utf-8-sig"))["topics"]
+        if isinstance(item.get("category"), str)
+    }
 
 
 def write_site(root, destination, base):
@@ -168,7 +278,9 @@ def write_site(root, destination, base):
     if outputs.is_symlink():
         raise ValueError("outputs must be a real directory.")
     folders = sorted(outputs.iterdir()) if outputs.exists() else []
-    cards = []
+    categories = load_categories(root)
+    reserved = {"assets", "index.html", "robots.txt", "sitemap.xml", *INFO_PAGES, *(Path(name).stem for name in INFO_PAGES)}
+    tools = []
     urls = [base]
     for folder in folders:
         index = folder / "index.html"
@@ -176,20 +288,30 @@ def write_site(root, destination, base):
             continue
         if index.is_symlink() or not index.is_file():
             continue
-        if folder.name.casefold() in {"assets", "index.html", "robots.txt", "sitemap.xml"}:
+        if folder.name.casefold() in reserved:
             raise ValueError(f"Tool folder conflicts with a reserved site path: {folder.name}")
-        path = quote(folder.name, safe="") + "/index.html"
-        canonical = base + path
-        rendered, title, description = tool_page(index.read_text(encoding="utf-8-sig"), shell, canonical, folder.name)
-        target = destination / folder.name
+        source = MANAGED.sub("", index.read_text(encoding="utf-8-sig"))
+        tools.append(Tool(folder.name, categories.get(folder.name, ""), source, Document(source)))
+
+    tools.sort(key=lambda tool: (tool.title.casefold(), tool.slug))
+    grouped = {}
+    for tool in tools:
+        if tool.category:
+            grouped.setdefault(tool.category, []).append(tool)
+    for tool in tools:
+        related = [other for other in grouped.get(tool.category, ()) if other.slug != tool.slug][:3]
+        canonical = base + tool.directory_url
+        target = destination / tool.slug
         target.mkdir()
-        (target / "index.html").write_text(rendered, encoding="utf-8")
-        cards.append((title, description, path, folder.name))
+        (target / "index.html").write_text(tool_page(tool, shell, canonical, related), encoding="utf-8")
         urls.append(canonical)
 
-    cards.sort(key=lambda card: (card[0].casefold(), card[3]))
     verification = shell.get("site_verification", {}).get(base, {})
-    (destination / "index.html").write_text(hub_page(cards, base, verification), encoding="utf-8")
+    (destination / "index.html").write_text(hub_page(tools, base, verification), encoding="utf-8")
+    for name, (title, description, content) in INFO_PAGES.items():
+        canonical = base + Path(name).stem
+        (destination / name).write_text(info_page(title, description, content, canonical), encoding="utf-8")
+        urls.append(canonical)
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for url in urls:
         ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = url
@@ -197,7 +319,7 @@ def write_site(root, destination, base):
     ET.ElementTree(sitemap).write(destination / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     (destination / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n", encoding="utf-8")
     (destination / MARKER).write_text("Generated by scripts/build_site.py\n", encoding="utf-8")
-    return len(cards)
+    return len(tools)
 
 
 def install_dist(staged, target):
