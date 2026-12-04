@@ -1,0 +1,5 @@
+﻿docker/n8n_data/
+docker/ollama_data/
+__pycache__/
+.venv/
+*.log
