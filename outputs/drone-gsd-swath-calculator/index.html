@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>항공·드론 촬영 GSD·촬영폭 계산기</title>
+    <meta name="description" content="지면 기준 고도와 카메라 제원을 사용해 수직 촬영의 지상표본거리와 촬영폭을 추정한다.">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+<!-- factory:head:start -->
+<script src="../../assets/common.js" defer></script>
+<!-- factory:head:end -->
+</head>
+<body class="bg-gray-100 p-6">
+<!-- factory:header:start -->
+<header class="border-b px-5 py-3"><nav aria-label="허브 탐색"><a href="../../dist/index.html" class="font-semibold underline underline-offset-4">웹 유틸리티 허브</a></nav></header>
+<!-- factory:header:end -->
+
+
+<div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold mb-4">항공·드론 촬영 GSD·촬영폭 계산기</h1>
+
+    <section data-tool-guide class="mb-6">
+        <h2>사용 순서</h2>
+        <p>1. 센서 폭과 높이, 초점거리, 촬영 고도, 픽셀 해상도를 입력합니다.</p>
+        <p>2. 계산 버튼을 클릭하여 결과를 확인합니다.</p>
+    </section>
+
+    <section data-tool-formula class="mb-6">
+        <h2>계산 공식</h2>
+        <p>GSD (Ground Sampling Distance) = (센서 폭 * 초점거리) / (픽셀 해상도 * 촬영 고도)</p>
+    </section>
+
+    <form id="calculatorForm" class="mb-6">
+        <div class="mb-4">
+            <label for="sensorWidth" class="block text-sm font-medium text-gray-700">센서 폭 (mm):</label>
+            <input type="number" id="sensorWidth" name="sensorWidth" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        </div>
+
+        <div class="mb-4">
+            <label for="sensorHeight" class="block text-sm font-medium text-gray-700">센서 높이 (mm):</label>
+            <input type="number" id="sensorHeight" name="sensorHeight" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        </div>
+
+        <div class="mb-4">
+            <label for="focalLength" class="block text-sm font-medium text-gray-700">초점거리 (mm):</label>
+            <input type="number" id="focalLength" name="focalLength" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        </div>
+
+        <div class="mb-4">
+            <label for="flightAltitude" class="block text-sm font-medium text-gray-700">촬영 고도 (m):</label>
+            <input type="number" id="flightAltitude" name="flightAltitude" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        </div>
+
+        <div class="mb-4">
+            <label for="pixelResolution" class="block text-sm font-medium text-gray-700">픽셀 해상도 (px/m):</label>
+            <input type="number" id="pixelResolution" name="pixelResolution" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        </div>
+
+        <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">계산</button>
+    </form>
+
+    <div id="result" class="mt-6"></div>
+
+    <section data-tool-example class="mb-4">
+        <h2>예시 입력</h2>
+        <p>센서 폭: 36mm, 센서 높이: 24mm, 초점거리: 50mm, 촬영 고도: 100m, 픽셀 해상도: 3.7px/m</p>
+        <button type="button" data-tool-example onclick="fillExampleValues()">예시 입력</button>
+    </section>
+
+    <section data-tool-copy class="mb-4">
+        <h2>결과 복사</h2>
+        <button type="button" data-tool-copy onclick="copyResult()">결과 복사</button>
+        <p id="copyStatus"></p>
+    </section>
+
+    <section data-tool-faq class="mb-4">
+        <details>
+            <summary>Q: 계산 공식이 어떻게 작동하는가요?</summary>
+            <p>A: GSD는 센서 폭과 초점거리의 곱을 픽셀 해상도와 촬영 고도로 나눈 값입니다.</p>
+        </details>
+
+        <details>
+            <summary>Q: 어떤 단위를 사용해야 하나요?</summary>
+            <p>A: 센서 폭과 높이는 mm, 초점거리와 픽셀 해상도는 m를 사용합니다.</p>
+        </details>
+
+        <details>
+            <summary>Q: 계산 결과는 어떻게 반올림해야 하나요?</summary>
+            <p>A: 계산 결과는 소수점 2자리까지 반올림합니다.</p>
+        </details>
+    </section>
+</div>
+
+<script>
+function calculateGSD() {
+    const sensorWidth = parseFloat(document.getElementById('sensorWidth').value);
+    const sensorHeight = parseFloat(document.getElementById('sensorHeight').value);
+    const focalLength = parseFloat(document.getElementById('focalLength').value);
+    const flightAltitude = parseFloat(document.getElementById('flightAltitude').value);
+    const pixelResolution = parseFloat(document.getElementById('pixelResolution').value);
+
+    if (isNaN(sensorWidth) || isNaN(sensorHeight) || isNaN(focalLength) || isNaN(flightAltitude) || isNaN(pixelResolution)) {
+        document.getElementById('result').textContent = '입력 값이 올바르지 않습니다.';
+        return;
+    }
+
+    const gsdX = (sensorWidth * focalLength) / (pixelResolution * flightAltitude);
+    const gsdY = (sensorHeight * focalLength) / (pixelResolution * flightAltitude);
+
+    document.getElementById('result').textContent = `GSD X: ${gsdX.toFixed(2)} cm/px, GSD Y: ${gsdY.toFixed(2)} cm/px`;
+}
+
+function fillExampleValues() {
+    document.getElementById('sensorWidth').value = 36;
+    document.getElementById('sensorHeight').value = 24;
+    document.getElementById('focalLength').value = 50;
+    document.getElementById('flightAltitude').value = 100;
+    document.getElementById('pixelResolution').value = 3.7;
+}
+
+function copyResult() {
+    const resultText = document.getElementById('result').textContent;
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(resultText).then(() => {
+            document.getElementById('copyStatus').textContent = '복사 성공!';
+        }).catch(err => {
+            document.getElementById('copyStatus').textContent = `복사 실패: ${err.message}`;
+        });
+    } else {
+        const tempInput = document.createElement('input');
+        tempInput.value = resultText;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        document.getElementById('copyStatus').textContent = '복사 성공!';
+    }
+}
+
+document.getElementById('calculatorForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+    calculateGSD();
+});
+</script>
+
+<!-- factory:footer:start -->
+<footer class="border-t px-5 py-4"><a href="../../dist/index.html" class="underline underline-offset-4">전체 도구 보기</a><div data-ad-slot="tool-footer" hidden></div></footer>
+<!-- factory:footer:end -->
+</body>
+</html>
