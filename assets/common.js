@@ -32,8 +32,19 @@
     filterTools();
   }
 
+  function initializeWebAnalytics() {
+    if (location.origin !== 'https://ai-micro-utilities.pages.dev' || document.querySelector('script[data-cf-beacon]')) return;
+
+    const beacon = document.createElement('script');
+    beacon.type = 'module';
+    beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    beacon.dataset.cfBeacon = JSON.stringify({ token: '9b0ece55cb134a06b007f220ea714fe6' });
+    document.body.append(beacon);
+  }
+
   function initialize() {
     initializeSearch();
+    initializeWebAnalytics();
     track('page_view', { path: location.pathname });
     for (const slot of document.querySelectorAll('[data-ad-slot]')) {
       document.dispatchEvent(new CustomEvent('utility:ad-slot', {

@@ -21,13 +21,15 @@ MARKER = ".web-utility-factory"
 MANAGED = re.compile(r"<!-- factory:(head|header|related|footer):start -->.*?<!-- factory:\1:end -->", re.DOTALL)
 OG_FIELDS = {"og:title", "og:description", "og:url"}
 INFO_PAGES = {
-    "privacy.html": ("개인정보처리방침", "도구 입력값의 처리, 접속 정보, 쿠키와 광고 운영 방식에 관한 안내입니다.", """
+    "privacy.html": ("개인정보처리방침", "도구 입력값의 처리, 방문 분석, 쿠키와 광고 운영 방식에 관한 안내입니다.", """
     <h2>도구 입력값</h2>
     <p>계산기와 변환기에 입력한 값이나 선택한 파일은 사용자의 브라우저에서 처리합니다. 사이트는 도구 입력값을 서버로 전송하거나 보관하지 않습니다. 복사한 결과나 다운로드한 파일은 사용자의 기기에서 직접 관리할 수 있습니다.</p>
     <h2>사이트 접속 정보</h2>
     <p>페이지와 일부 화면 스타일을 제공하는 Cloudflare Pages와 jsDelivr에 접속할 때는 IP 주소, 요청 주소, 브라우저 정보가 해당 서비스에 전달될 수 있습니다. 자세한 처리 방식은 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 개인정보처리방침</a>과 <a href="https://www.jsdelivr.com/terms/privacy-policy">jsDelivr 개인정보처리방침</a>에서 확인할 수 있습니다.</p>
+    <h2>방문 및 성능 분석</h2>
+    <p>운영 사이트의 허브와 도구 페이지는 <a href="https://developers.cloudflare.com/web-analytics/about/">Cloudflare Web Analytics</a>를 사용합니다. 방문한 페이지 주소, 유입 경로, 페이지 로드 시간 등 방문 및 성능 통계에 필요한 정보가 Cloudflare로 전달됩니다. 도구 입력값과 계산 결과는 브라우저 내에서만 처리됩니다.</p>
     <h2>쿠키와 광고</h2>
-    <p>현재 이 사이트는 자체적으로 광고용 또는 방문 분석용 쿠키를 설정하거나 광고를 송출하지 않습니다. 광고나 방문 분석 서비스를 도입할 경우, 이용하는 업체와 쿠키 사용 목적, 선택 방법을 이 페이지에 안내합니다.</p>
+    <p>Cloudflare Web Analytics는 분석용 쿠키나 브라우저 저장소를 사용하지 않습니다. 광고는 현재 미운영 상태입니다. 광고를 도입하면 이용 업체와 쿠키 사용 목적, 선택 방법을 이 페이지에 안내합니다.</p>
     <h2>개인정보 관련 문의</h2>
     <p>문의 방법은 <a href="about.html#contact">사이트 소개·문의</a>에서 확인할 수 있습니다. 공개 문의에는 개인정보나 실제 작업 자료를 올리지 마세요.</p>"""),
     "about.html": ("사이트 소개·문의", "웹 유틸리티 허브에서 제공하는 도구의 용도와 오류 제보·기능 제안 방법을 소개합니다.", """
