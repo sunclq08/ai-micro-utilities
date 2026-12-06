@@ -276,6 +276,11 @@ def write_site(root, destination, base):
     shell = json.loads(common.with_name("tool-shell.json").read_text(encoding="utf-8"))
     (destination / "assets").mkdir(parents=True)
     (destination / "assets" / "common.js").write_bytes(common.read_bytes())
+    preview = common.with_name("month-close-csv-free-preview-ko.pdf")
+    if preview.is_symlink():
+        raise ValueError("The public preview PDF must be a real file.")
+    if preview.is_file():
+        (destination / "assets" / preview.name).write_bytes(preview.read_bytes())
     outputs = root / "outputs"
     if outputs.is_symlink():
         raise ValueError("outputs must be a real directory.")
