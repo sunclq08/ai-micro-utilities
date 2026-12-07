@@ -18,6 +18,10 @@ from urllib.parse import quote, urlsplit, urlunsplit
 DESCRIPTION = "계산기와 파일 변환기 등 브라우저에서 바로 쓰는 실무 웹 도구 모음입니다."
 HUB_TITLE = "웹 유틸리티 허브"
 MARKER = ".web-utility-factory"
+PUBLIC_DOWNLOADS = (
+    "month-close-csv-free-preview-ko.pdf",
+    "rd-month-close-preview-calculator.csv",
+)
 MANAGED = re.compile(r"<!-- factory:(head|header|related|footer):start -->.*?<!-- factory:\1:end -->", re.DOTALL)
 OG_FIELDS = {"og:title", "og:description", "og:url"}
 INFO_PAGES = {
@@ -276,11 +280,12 @@ def write_site(root, destination, base):
     shell = json.loads(common.with_name("tool-shell.json").read_text(encoding="utf-8"))
     (destination / "assets").mkdir(parents=True)
     (destination / "assets" / "common.js").write_bytes(common.read_bytes())
-    preview = common.with_name("month-close-csv-free-preview-ko.pdf")
-    if preview.is_symlink():
-        raise ValueError("The public preview PDF must be a real file.")
-    if preview.is_file():
-        (destination / "assets" / preview.name).write_bytes(preview.read_bytes())
+    for name in PUBLIC_DOWNLOADS:
+        download = common.with_name(name)
+        if download.is_symlink():
+            raise ValueError(f"The public download must be a real file: {name}")
+        if download.is_file():
+            (destination / "assets" / name).write_bytes(download.read_bytes())
     outputs = root / "outputs"
     if outputs.is_symlink():
         raise ValueError("outputs must be a real directory.")
