@@ -2,6 +2,9 @@
   "head": "<script src=\"__COMMON_JS__\" defer></script>",
   "header": "<header class=\"border-b px-5 py-3\"><nav aria-label=\"허브 탐색\"><a href=\"__HUB_URL__\" class=\"font-semibold underline underline-offset-4\">웹 유틸리티 허브</a></nav></header>",
   "footer": "<footer class=\"border-t px-5 py-4\"><a href=\"__HUB_URL__\" class=\"underline underline-offset-4\">전체 도구 보기</a><div data-ad-slot=\"tool-footer\" hidden></div></footer>",
+  "ads_txt": {
+    "https://ai-micro-utilities.pages.dev/": "google.com, pub-5530896003954894, DIRECT, f08c47fec0942fa0"
+  },
   "site_verification": {
     "https://ai-micro-utilities.pages.dev/": {
       "google-site-verification": "BOFH_iXdhu3i0qKdDl_t11gHdVlbVOfqE8YlWQNpHOY",
