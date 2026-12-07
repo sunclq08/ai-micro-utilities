@@ -20,6 +20,8 @@ HUB_TITLE = "웹 유틸리티 허브"
 MARKER = ".web-utility-factory"
 PUBLIC_DOWNLOADS = (
     "month-close-csv-free-preview-ko.pdf",
+    "rd-month-close-actual-sample.csv",
+    "rd-month-close-plan-sample.csv",
     "rd-month-close-preview-calculator.csv",
 )
 MANAGED = re.compile(r"<!-- factory:(head|header|related|footer):start -->.*?<!-- factory:\1:end -->", re.DOTALL)

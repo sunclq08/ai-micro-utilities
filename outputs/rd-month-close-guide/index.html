@@ -56,6 +56,32 @@
       <p>계산기는 100% 초과 경고가 있는 행의 금액도 참고 집계에 포함합니다. 미리보기의 정산표는 해당 월·인원의 확정액을 수정할 때까지 보류합니다.</p>
     </section>
 
+    <section class="panel" id="compare-payments" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">계획과 실제 집행액 대조하기</h2>
+      <p>참여율을 그대로 적용해도 월 기준액이 바뀌면 계획보다 많이 지급될 수 있습니다. 아래 가명 예시의 <strong>2026년 3월 R-02</strong>는 두 파일 모두 합산 참여율이 100%이고, 과제 PRJ-M1의 지급액에서 <strong>35만 원 차이</strong>가 납니다.</p>
+      <div class="actions">
+        <a href="../assets/rd-month-close-plan-sample.csv" download>계획 CSV 다운로드</a>
+        <a href="../assets/rd-month-close-actual-sample.csv" download>실제 집행 CSV 다운로드</a>
+        <a href="../rd-personnel-participation-calculator/index.html#input-title">계산기에서 두 파일 차례로 열기</a>
+      </div>
+      <ol>
+        <li>계획 CSV를 가져와 <strong>계산하기</strong>를 누르고 과제별 월 인건비를 확인합니다. 실제 집행 CSV로 바꿔 같은 과정을 반복합니다.</li>
+        <li>시작월, 참여자 코드, 과제 코드가 같은 행을 맞춥니다. 과제 PRJ-M1은 참여율이 두 파일 모두 50%지만 월 기준액이 720만 원에서 790만 원으로 달라졌습니다.</li>
+        <li>실제 집행액에서 계획액을 뺍니다. 아래 표와 비교해 차액이 발생한 과제의 변경 근거를 확인할 대상으로 표시합니다.</li>
+      </ol>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="계획과 실제 집행 차액 예시">
+        <table>
+          <caption>2026년 3월 R-02 과제별 대조 결과 (만 원)</caption>
+          <thead><tr><th scope="col">과제</th><th scope="col" class="amount">계획</th><th scope="col" class="amount">실제</th><th scope="col" class="amount">차액</th><th scope="col">확인</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">PRJ-M1</th><td class="amount">360</td><td class="amount">395</td><td class="amount"><strong>+35</strong></td><td>변경 근거 확인</td></tr>
+            <tr><th scope="row">PRJ-M2</th><td class="amount">150</td><td class="amount">150</td><td class="amount">0</td><td>일치</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row">합계</th><td class="amount">510</td><td class="amount">545</td><td class="amount">+35</td><td>차액 1건</td></tr></tfoot>
+        </table>
+      </div>
+    </section>
+
     <section class="panel" aria-labelledby="sample-title">
       <h2 id="sample-title">1. 가명 CSV 받기</h2>
       <p>월 기준액은 만 원 단위입니다. 해솔과 단비에게 시작월을 지정하고, 여울의 시작월은 비워 두었습니다. 참여 개월 수에는 시작월이 포함됩니다.</p>
