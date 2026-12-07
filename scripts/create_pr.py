@@ -180,7 +180,14 @@ def repository(root):
 def build_distribution(root, revision, artifacts):
     """Build from the output pages that will be present in this PR's tree."""
     pages = {}
-    build_paths = ("assets/common.js", "assets/tool-shell.json", "scripts/build_site.py", "topics.json")
+    build_paths = (
+        "assets/common.js",
+        "assets/month-close-csv-free-preview-ko.pdf",
+        "assets/rd-month-close-preview-calculator.csv",
+        "assets/tool-shell.json",
+        "scripts/build_site.py",
+        "topics.json",
+    )
     build_sources = {}
     tree = command(root, "git", "ls-tree", "-r", "-z", revision, "--", "outputs", *build_paths).stdout
     for entry in filter(None, tree.split(b"\0")):
