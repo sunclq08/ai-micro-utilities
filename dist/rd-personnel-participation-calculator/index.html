@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>R&amp;D 인건비 참여율 계산기</title>
-  <meta name="description" content="R&amp;D 참여 내역을 CSV로 가져와 월별 참여율과 인건비를 확인하세요. 정산표 다운로드와 가명 CSV로 따라 하는 무료 월마감 가이드를 제공합니다.">
+  <meta name="description" content="R&amp;D 참여 내역의 월별 참여율과 인건비를 계산하고, 계획과 실제 CSV를 대조해 차액과 보류 건을 확인하세요. 월별 정산표를 내려받을 수 있습니다.">
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; background: #f2f6fa; color: #142339; }
@@ -49,6 +49,11 @@
     .total { margin-block: .9rem; font-weight: 750; }
     .settlement-practice { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #dae4ee; }
     .settlement-practice h3 { margin-top: 0; }
+    .compare-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .6rem; margin: .8rem 0; }
+    .compare-totals > div { padding: .65rem .8rem; border: 1px solid #dae4ee; border-radius: .5rem; background: #f4f8fc; }
+    .compare-totals dt { color: #43566e; font-size: .88rem; }
+    .compare-totals dd { margin: .2rem 0 0; font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .compare-table { min-width: 44rem; }
     details { border-top: 1px solid #dae4ee; padding-block: .65rem; }
     details p { margin: .55rem 0 0; }
     summary { font-weight: 650; cursor: pointer; }
@@ -66,7 +71,7 @@
 <script src="../assets/common.js" defer></script>
 <link rel="canonical" href="https://ai-micro-utilities.pages.dev/rd-personnel-participation-calculator/">
   <meta property="og:title" content="R&amp;D 인건비 참여율 계산기">
-  <meta property="og:description" content="R&amp;D 참여 내역을 CSV로 가져와 월별 참여율과 인건비를 확인하세요. 정산표 다운로드와 가명 CSV로 따라 하는 무료 월마감 가이드를 제공합니다.">
+  <meta property="og:description" content="R&amp;D 참여 내역의 월별 참여율과 인건비를 계산하고, 계획과 실제 CSV를 대조해 차액과 보류 건을 확인하세요. 월별 정산표를 내려받을 수 있습니다.">
   <meta property="og:url" content="https://ai-micro-utilities.pages.dev/rd-personnel-participation-calculator/">
 <!-- factory:head:end -->
 </head>
@@ -79,7 +84,7 @@
   <main>
     <h1>R&amp;D 인건비 참여율 계산기</h1>
     <p class="intro">여러 과제의 월별·총 참여 인건비를 계산하고, 같은 기간에 참여하는 인원별 합산 참여율을 확인하세요. 입력과 계산은 브라우저에서 처리됩니다.</p>
-    <p><a href="../rd-month-close-guide/index.html">가명 CSV로 따라 하는 무료 월마감 가이드</a></p>
+    <p class="actions"><a href="#compare-csv">계획·실제 CSV 대조</a><a href="../rd-month-close-guide/index.html">가명 CSV로 따라 하는 무료 월마감 가이드</a></p>
     <section class="panel" aria-labelledby="input-title">
       <h2 id="input-title">참여 내역 입력</h2>
       <p class="muted">같은 사람의 이름을 동일하게 적으세요. 시작월을 입력하면 참여 기간이 겹치는 달마다 참여율을 합산합니다.</p>
@@ -145,6 +150,49 @@
       </section>
     </section>
 
+    <section class="panel" id="compare-csv" aria-labelledby="compare-title">
+      <h2 id="compare-title">계획·실제 CSV 대조</h2>
+      <p id="compare-help">두 UTF-8 CSV를 선택하세요. 월·참여자·과제가 같은 내역을 맞춰 실제 인건비에서 계획 인건비를 뺍니다. 비교에는 각 행의 시작월(YYYY-MM)이 필요합니다. 파일은 브라우저에서만 읽습니다.</p>
+      <p class="actions"><a href="../assets/rd-month-close-plan-sample.csv" download>가명 계획 CSV 받기</a><a href="../assets/rd-month-close-actual-sample.csv" download>가명 실제 CSV 받기</a></p>
+      <form id="compare-form" aria-describedby="compare-help">
+        <div class="fields">
+          <label for="compare-plan">계획 CSV <input id="compare-plan" type="file" accept=".csv,text/csv" required></label>
+          <label for="compare-actual">실제 CSV <input id="compare-actual" type="file" accept=".csv,text/csv" required></label>
+        </div>
+        <div class="actions"><button class="primary" type="submit">계획·실제 대조하기</button></div>
+      </form>
+      <p id="compare-status" class="muted" role="status" hidden></p>
+      <div id="compare-results" hidden>
+        <h3 id="compare-result-title">대조 결과</h3>
+        <dl class="compare-totals">
+          <div><dt>계획 합계(만 원)</dt><dd id="compare-plan-total"></dd></div>
+          <div><dt>실제 합계(만 원)</dt><dd id="compare-actual-total"></dd></div>
+          <div><dt>차액 합계(만 원)</dt><dd id="compare-difference"></dd></div>
+          <div><dt>보류</dt><dd id="compare-hold-count"></dd></div>
+        </dl>
+        <p id="compare-total-note" class="muted"></p>
+        <div class="actions">
+          <label for="compare-only-hold"><input type="checkbox" id="compare-only-hold"> 보류만 보기</label>
+        </div>
+        <div class="table-scroll" role="region" tabindex="0" aria-labelledby="compare-result-title">
+          <table class="compare-table">
+            <thead><tr><th scope="col">월</th><th scope="col">참여자</th><th scope="col">과제</th><th scope="col" class="amount">계획(만 원)</th><th scope="col" class="amount">실제(만 원)</th><th scope="col" class="amount">차액(만 원)</th><th scope="col">판정</th><th scope="col">보류 사유</th></tr></thead>
+            <tbody id="compare-rows"></tbody>
+          </table>
+        </div>
+        <div class="actions" id="compare-pages" hidden>
+          <button type="button" id="compare-previous">이전</button>
+          <span id="compare-page" role="status"></span>
+          <button type="button" id="compare-next">다음</button>
+        </div>
+        <aside class="settlement-practice" aria-labelledby="compare-practice-title">
+          <h3 id="compare-practice-title">유료 검산 실습서 안내</h3>
+          <p>월마감 CSV 검산 실습서 정식판은 참여율 초과, 내역 누락, 중복 반영 사례를 가명 CSV와 정답 정산표로 검산하는 과정을 다룹니다.</p>
+          <p><a href="../rd-month-close-guide/index.html#preview-title">무료 미리보기로 실습 내용 확인</a></p>
+        </aside>
+      </div>
+    </section>
+
     <section class="panel" aria-labelledby="guide-title" data-tool-guide>
       <h2 id="guide-title">사용법</h2>
       <ol>
@@ -203,6 +251,12 @@
     const onlyOver = document.querySelector('#only-over');
     const importInput = document.querySelector('#import-csv');
     const importStatus = document.querySelector('#import-status');
+    const compareForm = document.querySelector('#compare-form');
+    const comparePlan = document.querySelector('#compare-plan');
+    const compareActual = document.querySelector('#compare-actual');
+    const compareStatus = document.querySelector('#compare-status');
+    const compareResults = document.querySelector('#compare-results');
+    const compareOnlyHold = document.querySelector('#compare-only-hold');
     const grouped = new Intl.NumberFormat('ko-KR');
     const percent = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 });
     const MAX_ROWS = 500;
@@ -223,12 +277,28 @@
     let report;
     let reviewPage = 0;
     let importVersion = 0;
+    let comparison;
+    let comparisonPage = 0;
+    let comparisonVersion = 0;
 
     // Keep amounts in millionths of 만 원 until formatting, then round to cents.
     function formatAmount(units, grouping = true) {
       const cents = (units + 5000n) / 10000n;
       const whole = cents / 100n;
       return `${grouping ? grouped.format(whole) : whole}.${String(cents % 100n).padStart(2, '0')}`;
+    }
+
+    function formatComparisonAmount(units, signed = false) {
+      if (units === undefined) return '—';
+      const absolute = units < 0n ? -units : units;
+      const whole = grouped.format(absolute / 1000000n);
+      const fraction = String(absolute % 1000000n).padStart(6, '0').replace(/0+$/, '');
+      const sign = units < 0n ? '-' : signed && units > 0n ? '+' : '';
+      return sign + whole + (fraction ? '.' + fraction : '');
+    }
+
+    function monthlyAmount(base, ratePoints) {
+      return BigInt(Math.round(base * 100)) * BigInt(ratePoints);
     }
 
     function announce(element, message) {
@@ -279,7 +349,7 @@
       const months = field('months').valueAsNumber;
       const start = field('start').value.trim();
       const ratePoints = Math.round(rate * 100);
-      const monthly = BigInt(Math.round(base * 100)) * BigInt(ratePoints);
+      const monthly = monthlyAmount(base, ratePoints);
       return { person, project, base, rate, ratePoints, months, start, monthly, total: monthly * BigInt(months) };
     }
 
@@ -520,14 +590,24 @@
       return records;
     }
 
-    function readCsv(text) {
+    async function readCsvFile(file) {
+      if (file.size > 2 * 1024 * 1024) throw new Error('CSV 파일은 2MB까지 가져올 수 있습니다.');
+      const data = await file.arrayBuffer();
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(data);
+      } catch {
+        throw new Error('CSV UTF-8로 저장한 파일을 선택하세요.');
+      }
+    }
+
+    function readCsv(text, forComparison = false) {
       const [header, ...records] = parseCsv(text);
-      if (!header || !records.length) throw new Error('헤더와 한 줄 이상의 데이터가 필요합니다. CSV 양식을 확인하세요.');
+      if (!header || (!records.length && !forComparison)) throw new Error('헤더와 한 줄 이상의 데이터가 필요합니다. CSV 양식을 확인하세요.');
       const labels = header.cells.map((value) => value.trim().toLowerCase());
       const columns = new Map();
       for (const [key, label] of csvColumns) {
         const matches = labels.flatMap((value, index) => value === key || value === label ? [index] : []);
-        if (matches.length !== 1 && (key !== 'start' || matches.length)) {
+        if (matches.length !== 1 && (key !== 'start' || forComparison || matches.length)) {
           throw new Error(`CSV 헤더의 '${label}' 열을 확인하세요.`);
         }
         columns.set(key, matches[0]);
@@ -552,6 +632,7 @@
         row.base = Number(row.base);
         row.rate = Number(row.rate);
         row.months = Number(row.months);
+        if (forComparison && !row.start) throw new Error(`CSV ${line}행의 시작월을 입력하세요.`);
         if (!validPeriod(row.start, row.months)) throw new Error(`CSV ${line}행의 시작월 또는 종료월을 확인하세요.`);
         if (row.start) datedMonths += row.months;
         rows.push(row);
@@ -559,8 +640,111 @@
           throw new Error('한 번에 500행, 시작월이 있는 참여 기간은 총 12,000인월까지 가져올 수 있습니다.');
         }
       }
-      if (!rows.length) throw new Error('가져올 참여 내역이 없습니다.');
+      if (!rows.length && !forComparison) throw new Error('가져올 참여 내역이 없습니다.');
       return rows;
+    }
+
+    function indexMonthlyPayments(rows) {
+      const payments = new Map();
+      for (const { person, project, base, rate, start, months } of rows) {
+        const firstMonth = monthNumber(start);
+        const amount = monthlyAmount(base, Math.round(rate * 100));
+        for (let number = firstMonth; number < firstMonth + months; number++) {
+          const month = monthText(number);
+          const key = JSON.stringify([month, person, project]);
+          const payment = payments.get(key);
+          if (payment) payment.count++;
+          else payments.set(key, { month, person, project, amount, count: 1 });
+        }
+      }
+      return payments;
+    }
+
+    function comparePayments(planRows, actualRows) {
+      const planned = indexMonthlyPayments(planRows);
+      const actual = indexMonthlyPayments(actualRows);
+      const rows = [];
+      let planTotal = 0n;
+      let actualTotal = 0n;
+      let matched = 0;
+      for (const key of new Set([...planned.keys(), ...actual.keys()])) {
+        const plan = planned.get(key);
+        const paid = actual.get(key);
+        const { month, person, project } = plan ?? paid;
+        const planAmount = plan?.count === 1 ? plan.amount : undefined;
+        const actualAmount = paid?.count === 1 ? paid.amount : undefined;
+        const reasons = [];
+        if (!plan) reasons.push('계획 내역 없음');
+        else if (plan.count > 1) reasons.push(`계획 ${plan.count}행 중복`);
+        if (!paid) reasons.push('실제 집행 내역 없음');
+        else if (paid.count > 1) reasons.push(`실제 ${paid.count}행 중복`);
+        let difference;
+        if (!reasons.length) {
+          difference = actualAmount - planAmount;
+          planTotal += planAmount;
+          actualTotal += actualAmount;
+          matched++;
+          if (difference !== 0n) reasons.push('변경 근거 확인');
+        }
+        rows.push({ month, person, project, planAmount, actualAmount, difference, reason: reasons.join(' · ') });
+      }
+      rows.sort((first, second) => first.month.localeCompare(second.month)
+        || first.person.localeCompare(second.person, 'ko') || first.project.localeCompare(second.project, 'ko'));
+      return { rows, planTotal, actualTotal, matched, onHold: rows.filter((row) => row.reason).length };
+    }
+
+    function renderComparison() {
+      const rows = compareOnlyHold.checked ? comparison.rows.filter((row) => row.reason) : comparison.rows;
+      const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+      const body = document.querySelector('#compare-rows');
+      body.replaceChildren();
+      for (const row of rows.slice(comparisonPage * PAGE_SIZE, (comparisonPage + 1) * PAGE_SIZE)) {
+        drawRow(body, [[row.month], [row.person], [row.project], [formatComparisonAmount(row.planAmount), 'amount'],
+          [formatComparisonAmount(row.actualAmount), 'amount'], [formatComparisonAmount(row.difference, true), 'amount'],
+          [row.reason ? '보류' : '일치', row.reason ? 'warning' : 'good'], [row.reason || '—']]);
+      }
+      if (!rows.length) {
+        const cell = body.insertRow().insertCell();
+        cell.colSpan = 8;
+        cell.textContent = '보류 건이 없습니다.';
+      }
+      document.querySelector('#compare-pages').hidden = pages < 2;
+      document.querySelector('#compare-page').textContent = `${comparisonPage + 1} / ${pages} 페이지`;
+      document.querySelector('#compare-previous').disabled = comparisonPage === 0;
+      document.querySelector('#compare-next').disabled = comparisonPage >= pages - 1;
+    }
+
+    async function compareCsv(event) {
+      event.preventDefault();
+      const version = ++comparisonVersion;
+      comparison = undefined;
+      compareResults.hidden = true;
+      announce(compareStatus, '두 CSV를 읽는 중입니다.');
+      try {
+        const [plan, actual] = await Promise.all([[comparePlan.files[0], '계획'], [compareActual.files[0], '실제']].map(async ([file, label]) => {
+          try {
+            return readCsv(await readCsvFile(file), true);
+          } catch (error) {
+            throw new Error(`${label} CSV · ${error.message}`);
+          }
+        }));
+        if (version !== comparisonVersion) return;
+        if (!plan.length && !actual.length) throw new Error('두 파일에 대조할 참여 내역이 없습니다.');
+        comparison = comparePayments(plan, actual);
+        const { rows, matched, onHold, planTotal, actualTotal } = comparison;
+        document.querySelector('#compare-plan-total').textContent = formatComparisonAmount(matched ? planTotal : undefined);
+        document.querySelector('#compare-actual-total').textContent = formatComparisonAmount(matched ? actualTotal : undefined);
+        document.querySelector('#compare-difference').textContent = formatComparisonAmount(matched ? actualTotal - planTotal : undefined, true);
+        document.querySelector('#compare-hold-count').textContent = `${grouped.format(onHold)}건`;
+        document.querySelector('#compare-total-note').textContent = `합계는 양쪽 파일에서 한 행씩 대응한 ${grouped.format(matched)}건 기준입니다. 보류는 마감 전 확인이 필요한 항목입니다.`;
+        compareOnlyHold.checked = false;
+        comparisonPage = 0;
+        renderComparison();
+        compareResults.hidden = false;
+        announce(compareStatus, `${grouped.format(rows.length)}건 대조 완료 · 보류 ${grouped.format(onHold)}건`);
+      } catch (error) {
+        if (version === comparisonVersion) announce(compareStatus, error.message);
+      }
     }
 
     function replaceRows(values) {
@@ -586,6 +770,23 @@
       invalidate();
     });
     form.addEventListener('submit', calculate);
+    compareForm.addEventListener('change', () => {
+      comparisonVersion++;
+      comparison = undefined;
+      compareResults.hidden = true;
+      announce(compareStatus, '');
+    });
+    compareForm.addEventListener('submit', compareCsv);
+    compareOnlyHold.addEventListener('change', () => {
+      comparisonPage = 0;
+      renderComparison();
+    });
+    for (const [selector, offset] of [['#compare-previous', -1], ['#compare-next', 1]]) {
+      document.querySelector(selector).addEventListener('click', () => {
+        comparisonPage += offset;
+        renderComparison();
+      });
+    }
     for (const control of [monthFilter, onlyOver]) {
       control.addEventListener('change', () => {
         reviewPage = 0;
@@ -608,15 +809,7 @@
       const version = ++importVersion;
       announce(importStatus, 'CSV를 읽는 중입니다.');
       try {
-        if (file.size > 2 * 1024 * 1024) throw new Error('CSV 파일은 2MB까지 가져올 수 있습니다.');
-        const data = await file.arrayBuffer();
-        let text;
-        try {
-          text = new TextDecoder('utf-8', { fatal: true }).decode(data);
-        } catch {
-          throw new Error('CSV UTF-8로 저장한 파일을 선택하세요.');
-        }
-        const rows = readCsv(text);
+        const rows = readCsv(await readCsvFile(file));
         if (version !== importVersion) return;
         replaceRows(rows);
         announce(importStatus, `${rows.length}행을 가져왔습니다.`);
