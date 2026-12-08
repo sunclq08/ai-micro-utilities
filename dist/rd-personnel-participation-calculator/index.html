@@ -47,6 +47,8 @@
     .good { background: #e4f2ed; color: #174c39; }
     .warning { background: #ffecdd; color: #7c2a05; }
     .total { margin-block: .9rem; font-weight: 750; }
+    .settlement-practice { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #dae4ee; }
+    .settlement-practice h3 { margin-top: 0; }
     details { border-top: 1px solid #dae4ee; padding-block: .65rem; }
     details p { margin: .55rem 0 0; }
     summary { font-weight: 650; cursor: pointer; }
@@ -131,6 +133,16 @@
           <tbody id="project-results"></tbody>
         </table>
       </div>
+      <section class="settlement-practice" aria-labelledby="settlement-practice-title">
+        <h3 id="settlement-practice-title">월마감 CSV 검산 실습서 정식판 구성</h3>
+        <ul>
+          <li><strong>초과.</strong> 같은 달에 겹치는 과제의 참여율을 합산하고, 100%를 넘은 내역을 수정한 뒤 정산표를 다시 확인합니다.</li>
+          <li><strong>누락.</strong> 마감 대상 목록과 입력 CSV를 대조해 빠진 참여자나 과제 내역을 찾습니다.</li>
+          <li><strong>중복.</strong> 월, 참여자, 과제가 같은 행을 찾아 중복 반영된 금액을 검산합니다.</li>
+        </ul>
+        <p><strong>실습 ZIP 구성.</strong> 가명 CSV 3종과 사례별 기대 결과를 담은 비교용 정산표.</p>
+        <p><a href="../rd-month-close-guide/index.html#preview-title">무료 미리보기와 가명 CSV 실습 열기</a></p>
+      </section>
     </section>
 
     <section class="panel" aria-labelledby="guide-title" data-tool-guide>
