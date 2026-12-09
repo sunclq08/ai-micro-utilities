@@ -18,7 +18,11 @@ from urllib.parse import quote, urlsplit, urlunsplit
 DESCRIPTION = "계산기와 파일 변환기 등 브라우저에서 바로 쓰는 실무 웹 도구 모음입니다."
 HUB_TITLE = "웹 유틸리티 허브"
 MARKER = ".web-utility-factory"
-PUBLIC_DOWNLOADS = (
+PUBLIC_ASSETS = (
+    "launchframe-feature-spotlight.png",
+    "launchframe-before-after.png",
+    "launchframe-guided-setup.png",
+    "launchframe-spotlight-promo.png",
     "month-close-csv-free-preview-ko.pdf",
     "rd-month-close-actual-sample.csv",
     "rd-month-close-plan-sample.csv",
@@ -282,12 +286,12 @@ def write_site(root, destination, base):
     shell = json.loads(common.with_name("tool-shell.json").read_text(encoding="utf-8"))
     (destination / "assets").mkdir(parents=True)
     (destination / "assets" / "common.js").write_bytes(common.read_bytes())
-    for name in PUBLIC_DOWNLOADS:
-        download = common.with_name(name)
-        if download.is_symlink():
-            raise ValueError(f"The public download must be a real file: {name}")
-        if download.is_file():
-            (destination / "assets" / name).write_bytes(download.read_bytes())
+    for name in PUBLIC_ASSETS:
+        asset = common.with_name(name)
+        if asset.is_symlink():
+            raise ValueError(f"The public asset must be a real file: {name}")
+        if asset.is_file():
+            (destination / "assets" / name).write_bytes(asset.read_bytes())
     outputs = root / "outputs"
     if outputs.is_symlink():
         raise ValueError("outputs must be a real directory.")
