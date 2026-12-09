@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Launchframe | Chrome 웹 스토어 이미지 디자인 키트</title>
+  <meta name="description" content="Launchframe으로 Chrome 웹 스토어 스크린샷과 홍보 이미지를 만드세요. 무료 레이아웃 1종과 정식판 3종을 Gumroad에서 제공합니다.">
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, "Malgun Gothic", sans-serif;
+      background: #f4f6fb;
+      color: #142339;
+      --ink: #102039;
+      --link: #064f86;
+      --muted: #43566e;
+      --line: #cbd8e5;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.6; }
+    a { color: var(--link); text-underline-offset: .18em; }
+    :focus-visible { outline: 3px solid #0877bd; outline-offset: 4px; }
+    h1, h2, h3, p, figure { margin: 0; }
+    img { display: block; max-width: 100%; height: auto; }
+    .wrap { width: min(100% - 2.5rem, 68rem); margin-inline: auto; }
+    body > header, body > footer {
+      padding: .9rem max(1.25rem, calc((100% - 68rem) / 2));
+      border-block-color: var(--line);
+      background: #fff;
+      font-size: .925rem;
+    }
+    body > header { border-bottom: 1px solid var(--line); font-weight: 700; }
+    body > footer { border-top: 1px solid var(--line); }
+    .site-links { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-top: .35rem; }
+    .hero {
+      color: #fff;
+      background: radial-gradient(ellipse at 95% 0%, #375888 0, transparent 56%), var(--ink);
+      padding-block: clamp(2.8rem, 7vw, 5.6rem);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: clamp(2rem, 5vw, 4rem);
+    }
+    h1 {
+      font-size: clamp(2.7rem, 7vw, 5.3rem);
+      line-height: 1;
+      letter-spacing: -.065em;
+    }
+    .lead {
+      margin-top: .85rem;
+      font-size: clamp(1.25rem, 2.5vw, 1.85rem);
+      font-weight: 750;
+      letter-spacing: -.045em;
+      line-height: 1.35;
+    }
+    .hero-description { margin-top: .85rem; color: #d5e1f2; }
+    .actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.4rem; }
+    .button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: .45rem;
+      min-height: 3rem;
+      padding: .7rem 1rem;
+      border: 1px solid #8ea8cc;
+      border-radius: .55rem;
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .button:hover { background: #2a4266; }
+    .button:focus-visible { outline-color: #cbe0ff; }
+    .button-primary { background: #bfdaff; border-color: #bfdaff; color: #112445; }
+    .button-primary:hover { background: #e1eeff; }
+    .hero-note, figcaption { font-size: .85rem; }
+    .hero-note { margin-top: .75rem; color: #c6d9ef; }
+    .hero-preview img {
+      width: 100%;
+      border: 1px solid #7191ba;
+      border-radius: .85rem;
+      box-shadow: 0 1rem 2.7rem #07132380;
+    }
+    .hero-preview figcaption { margin-top: .65rem; color: #c6d9ef; }
+    .layout-section { padding-block: clamp(2.2rem, 5vw, 4rem); }
+    h2 { font-size: clamp(1.5rem, 4vw, 2.1rem); letter-spacing: -.04em; }
+    .section-description { margin-top: .5rem; color: var(--muted); }
+    .layouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.3rem; }
+    .layout {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: .7rem;
+      background: #fff;
+    }
+    .layout img { width: 100%; border-bottom: 1px solid var(--line); }
+    .layout-copy { padding: 1rem; }
+    .layout h3 { line-height: 1.35; font-size: 1.1rem; }
+    .layout p { color: var(--muted); font-size: .925rem; margin-top: .35rem; }
+    .use {
+      margin-bottom: clamp(2.5rem, 5vw, 4rem);
+      padding: clamp(1rem, 4vw, 1.6rem);
+      border: 1px solid var(--line);
+      border-radius: .7rem;
+      background: #fff;
+    }
+    .use h2 { font-size: 1.25rem; }
+    .use p { color: var(--muted); margin-top: .5rem; }
+    @media (max-width: 46rem) {
+      .hero-grid, .layouts { grid-template-columns: 1fr; }
+      .hero { padding-block: 2.4rem; }
+    }
+    @media (max-width: 26rem) {
+      .actions, .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero" aria-labelledby="launchframe-title">
+      <div class="wrap hero-grid">
+        <div>
+          <h1 id="launchframe-title">Launchframe</h1>
+          <p class="lead">Chrome 웹 스토어 출시 이미지 키트</p>
+          <p class="hero-description">제품 화면과 문구를 바꿔 스토어 스크린샷 1280×800과 소형 홍보 타일 440×280을 PNG로 만드세요.</p>
+          <div class="actions">
+            <a class="button button-primary" href="https://dlaxodid.gumroad.com/l/dsffr">무료 샘플 받기</a>
+            <a class="button" href="https://dlaxodid.gumroad.com/l/mlyijn">정식판 구매 <span>$4.39</span></a>
+          </div>
+          <p class="hero-note">두 상품은 Gumroad에서 ZIP으로 제공됩니다.</p>
+        </div>
+        <figure class="hero-preview">
+          <img src="../assets/launchframe-feature-spotlight.png" width="1280" height="800" fetchpriority="high"
+            alt="Feature Spotlight 예시. 짙은 남색 바탕의 제목 옆에 가상의 탭 관리 도구 화면을 배치했습니다.">
+          <figcaption>Feature Spotlight로 만든 1280×800 스토어 스크린샷 예시</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="wrap layout-section" aria-labelledby="layouts">
+      <h2 id="layouts">편집 가능한 레이아웃</h2>
+      <p class="section-description">무료 샘플에서 기능 소개 레이아웃 1종을 편집할 수 있습니다. 정식판에는 전후 비교와 단계별 설정 안내가 포함됩니다.</p>
+      <div class="layouts">
+        <article class="layout">
+          <img src="../assets/launchframe-spotlight-promo.png" width="440" height="280" loading="lazy" alt="창과 돋보기 그래픽으로 탭 검색 기능을 표현한 440×280 홍보 타일">
+          <div class="layout-copy">
+            <h3>기능 소개</h3>
+            <p>핵심 기능 하나를 제품 화면과 짧은 제목으로 보여줍니다.</p>
+          </div>
+        </article>
+        <article class="layout">
+          <img src="../assets/launchframe-before-after.png" width="1280" height="800" loading="lazy" alt="정리 전 북마크 목록과 정리 후 컬렉션 화면을 나란히 배치한 예시">
+          <div class="layout-copy">
+            <h3>전후 비교</h3>
+            <p>사용 전후 화면 두 장을 같은 크기로 배치해 변화를 보여줍니다.</p>
+          </div>
+        </article>
+        <article class="layout">
+          <img src="../assets/launchframe-guided-setup.png" width="1280" height="800" loading="lazy" alt="집중 타이머 설정 화면과 세 가지 설정 단계를 함께 배치한 예시">
+          <div class="layout-copy">
+            <h3>단계별 설정 안내</h3>
+            <p>제품 화면 옆에 사용법을 최대 세 단계로 정리합니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="wrap use" aria-labelledby="use-title">
+      <h2 id="use-title">사용 방법</h2>
+      <p>ZIP을 풀고 HTML 편집기를 데스크톱 Chrome 또는 Edge에서 엽니다. 제목, 강조색, 스크린샷을 교체하고 두 규격의 PNG를 내려받습니다. 편집과 내보내기는 오프라인에서 동작합니다.</p>
+    </section>
+  </main>
+</body>
+</html>
