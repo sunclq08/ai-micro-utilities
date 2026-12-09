@@ -24,6 +24,7 @@ PUBLIC_ASSETS = (
     "launchframe-guided-setup.png",
     "launchframe-share.png",
     "launchframe-spotlight-promo.png",
+    "launchframe-workflow-layers.png",
     "month-close-csv-free-preview-ko.pdf",
     "rd-month-close-actual-sample.csv",
     "rd-month-close-plan-sample.csv",

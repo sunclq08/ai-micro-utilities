@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Launchframe | Chrome 웹 스토어 이미지 디자인 키트</title>
-  <meta name="description" content="Launchframe으로 Chrome 웹 스토어 스크린샷과 홍보 이미지를 만드세요. 무료 레이아웃 1종과 정식판 3종을 Gumroad에서 제공합니다.">
+  <meta name="description" content="Chrome 웹 스토어 스크린샷 1280×800과 홍보 타일 440×280을 만드세요. Launchframe 정식판의 레이아웃 4종, 객체별 편집, 4K UHD PNG를 확인하세요.">
   <meta property="og:image" content="../assets/launchframe-share.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Launchframe의 기능 소개, 전후 비교, 단계별 설정 안내 레이아웃 세 가지">
+  <meta property="og:image:alt" content="Launchframe Workflow Layers 예시와 객체 7종, 스토어 이미지 및 4K UHD 출력 규격">
   <meta name="twitter:card" content="summary_large_image">
   <style>
     :root {
@@ -91,14 +91,14 @@
     .layout-section { padding-block: clamp(2.2rem, 5vw, 4rem); }
     h2 { font-size: clamp(1.5rem, 4vw, 2.1rem); letter-spacing: -.04em; }
     .section-description { margin-top: .5rem; color: var(--muted); }
-    .layouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.3rem; }
+    .layouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.3rem; }
     .layout {
       overflow: hidden;
       border: 1px solid var(--line);
       border-radius: .7rem;
       background: #fff;
     }
-    .layout img { width: 100%; border-bottom: 1px solid var(--line); }
+    .layout img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; border-bottom: 1px solid var(--line); }
     .layout-copy { padding: 1rem; }
     .layout h3 { line-height: 1.35; font-size: 1.1rem; }
     .layout p { color: var(--muted); font-size: .925rem; margin-top: .35rem; }
@@ -112,6 +112,8 @@
     }
     .use h2 { font-size: 1.25rem; }
     .use p { color: var(--muted); margin-top: .5rem; }
+    .use ol { padding-inline-start: 1.45rem; margin: .75rem 0; color: var(--muted); }
+    .use li + li { margin-top: .45rem; }
     @media (max-width: 46rem) {
       .hero-grid, .layouts { grid-template-columns: 1fr; }
       .hero { padding-block: 2.4rem; }
@@ -128,7 +130,7 @@
         <div>
           <h1 id="launchframe-title">Launchframe</h1>
           <p class="lead">Chrome 웹 스토어 출시 이미지 키트</p>
-          <p class="hero-description">제품 화면과 문구를 바꿔 스토어 스크린샷 1280×800과 소형 홍보 타일 440×280을 PNG로 만드세요.</p>
+          <p class="hero-description">제품 화면과 문구를 편집해 스토어 스크린샷 1280×800과 소형 홍보 타일 440×280을 PNG로 만드세요. 정식판은 4K UHD와 객체별 PNG도 지원합니다.</p>
           <div class="actions">
             <a class="button button-primary" href="https://dlaxodid.gumroad.com/l/dsffr?utm_campaign=launchframe&amp;utm_content=free-sample-button&amp;utm_medium=website&amp;utm_source=ai-micro-utilities-pages-dev">무료 샘플 받기</a>
             <a class="button" href="https://dlaxodid.gumroad.com/l/mlyijn?utm_campaign=launchframe&amp;utm_content=paid-kit-button&amp;utm_medium=website&amp;utm_source=ai-micro-utilities-pages-dev">정식판 구매 <span>$4.39</span></a>
@@ -136,15 +138,15 @@
           <p class="hero-note">두 상품은 Gumroad에서 ZIP으로 제공됩니다.</p>
         </div>
         <figure class="hero-preview">
-          <img src="../assets/launchframe-feature-spotlight.png" width="1280" height="800" fetchpriority="high"
-            alt="Feature Spotlight 예시. 짙은 남색 바탕의 제목 옆에 가상의 탭 관리 도구 화면을 배치했습니다.">
-          <figcaption>Feature Spotlight로 만든 1280×800 스토어 스크린샷 예시</figcaption>
+          <img src="../assets/launchframe-workflow-layers.png" width="1280" height="800" fetchpriority="high"
+            alt="Workflow Layers 예시. 남색 배경에서 제목, 제품 화면, 연두색 기능 배지 세 개가 각각 구분되어 배치된 가상의 작업 관리 도구.">
+          <figcaption>Workflow Layers로 직접 내보낸 1280×800 스토어 스크린샷 예시</figcaption>
         </figure>
       </div>
     </section>
     <section class="wrap layout-section" aria-labelledby="layouts">
       <h2 id="layouts">편집 가능한 레이아웃</h2>
-      <p class="section-description">무료 샘플에서 기능 소개 레이아웃 1종을 편집할 수 있습니다. 정식판에는 전후 비교와 단계별 설정 안내가 포함됩니다.</p>
+      <p class="section-description">무료 샘플에서 기능 소개 레이아웃을 편집할 수 있습니다. 정식판은 총 4종이며 전후 비교, 단계별 설정 안내, Workflow Layers도 포함합니다.</p>
       <div class="layouts">
         <article class="layout">
           <img src="../assets/launchframe-spotlight-promo.png" width="440" height="280" loading="lazy" alt="창과 돋보기 그래픽으로 탭 검색 기능을 표현한 440×280 홍보 타일">
@@ -167,12 +169,24 @@
             <p>제품 화면 옆에 사용법을 최대 세 단계로 정리합니다.</p>
           </div>
         </article>
+        <article class="layout">
+          <img src="../assets/launchframe-workflow-layers.png" width="1280" height="800" loading="lazy" alt="Workflow Layers 작업 관리 예시">
+          <div class="layout-copy">
+            <h3 lang="en">Workflow Layers</h3>
+            <p>배경, 프레임, 제품명, 제목, 설명, 제품 화면, 기능 배지 등을 별도 객체로 다룹니다. 각 객체를 표시하거나 숨기고 개별 PNG로 저장할 수 있습니다.</p>
+          </div>
+        </article>
       </div>
       <a class="share-link" href="../assets/launchframe-share.png" download>공유용 디자인 이미지 내려받기 (1200×630 PNG)</a>
     </section>
-    <section class="wrap use" aria-labelledby="use-title">
-      <h2 id="use-title">사용 방법</h2>
-      <p>ZIP을 풀고 HTML 편집기를 데스크톱 Chrome 또는 Edge에서 엽니다. 제목, 강조색, 스크린샷을 교체하고 두 규격의 PNG를 내려받습니다. 편집과 내보내기는 오프라인에서 동작합니다.</p>
+    <section class="wrap use" id="chrome-web-store-image-guide" aria-labelledby="use-title">
+      <h2 id="use-title">Chrome 웹 스토어 이미지 만드는 방법</h2>
+      <ol>
+        <li>ZIP을 풀어 데스크톱 Chrome 또는 Edge에서 HTML 편집기를 열고, 실제 확장 프로그램 스크린샷과 문구를 넣습니다.</li>
+        <li>스토어 스크린샷은 1280×800, 소형 홍보 타일은 440×280 PNG로 저장합니다. 타일은 220×140 미리보기에서도 읽히는지 확인하세요. <a href="https://developer.chrome.com/docs/webstore/images">Chrome 스토어 이미지 가이드</a></li>
+        <li>웹이나 발표 자료에 쓸 때는 원본 비율의 3840×2400·3960×2520 또는 16:9의 3840×2160 UHD PNG를 사용하세요. 제품 화면을 선명하게 유지하려면 고해상도 스크린샷을 넣으세요.</li>
+      </ol>
+      <p lang="en">Create a 1280 × 800 Chrome Web Store screenshot and a 440 × 280 promo tile. Workflow Layers includes seven editable object groups and a 4K UHD PNG export.</p>
     </section>
   </main>
 </body>
