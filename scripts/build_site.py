@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import quote, urlsplit, urlunsplit
+from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 
 
 DESCRIPTION = "계산기와 파일 변환기 등 브라우저에서 바로 쓰는 실무 웹 도구 모음입니다."
@@ -22,6 +22,7 @@ PUBLIC_ASSETS = (
     "launchframe-feature-spotlight.png",
     "launchframe-before-after.png",
     "launchframe-guided-setup.png",
+    "launchframe-share.png",
     "launchframe-spotlight-promo.png",
     "month-close-csv-free-preview-ko.pdf",
     "rd-month-close-actual-sample.csv",
@@ -38,6 +39,7 @@ INFO_PAGES = {
     <p>페이지와 일부 화면 스타일을 제공하는 Cloudflare Pages와 jsDelivr에 접속할 때는 IP 주소, 요청 주소, 브라우저 정보가 해당 서비스에 전달될 수 있습니다. 자세한 처리 방식은 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 개인정보처리방침</a>과 <a href="https://www.jsdelivr.com/terms/privacy-policy">jsDelivr 개인정보처리방침</a>에서 확인할 수 있습니다.</p>
     <h2>방문 및 성능 분석</h2>
     <p>운영 사이트의 허브와 도구 페이지는 <a href="https://developers.cloudflare.com/web-analytics/about/">Cloudflare Web Analytics</a>를 사용합니다. 방문한 페이지 주소, 유입 경로, 페이지 로드 시간 등 방문 및 성능 통계에 필요한 정보가 Cloudflare로 전달됩니다. 도구 입력값과 계산 결과는 브라우저 내에서만 처리됩니다.</p>
+    <p>Launchframe 상품 링크를 누르면 Gumroad 상품 페이지로 이동합니다. 링크에 포함된 캠페인과 버튼 구분값은 Gumroad의 유입 및 구매 전환 통계에 사용됩니다.</p>
     <h2>쿠키와 광고</h2>
     <p>Cloudflare Web Analytics는 분석용 쿠키나 브라우저 저장소를 사용하지 않습니다. 광고는 현재 미운영 상태입니다. 광고를 도입하면 이용 업체와 쿠키 사용 목적, 선택 방법을 이 페이지에 안내합니다.</p>
     <h2>개인정보 관련 문의</h2>
@@ -57,6 +59,7 @@ class Document(HTMLParser):
         self.title = ""
         self.in_title = False
         self.description = ""
+        self.share_images = []
         self.head_end = self.body_start = self.body_end = None
         self.metadata_edits = []
         self.feed(source)
@@ -75,7 +78,10 @@ class Document(HTMLParser):
         elif tag == "meta" and self.head_end is None:
             if attributes.get("name", "").lower() == "description":
                 self.description = self.description or attributes.get("content", "")
-            if OG_FIELDS.intersection(attributes.get(attr, "").lower() for attr in ("property", "name")):
+            names = {attributes.get(attr, "").lower() for attr in ("property", "name")}
+            if "og:image" in names and (image := attributes.get("content", "").strip()):
+                self.share_images.append((start, end, image))
+            if OG_FIELDS.intersection(names):
                 self.metadata_edits.append((start, end, ""))
         elif tag == "link" and "canonical" in attributes.get("rel", "").lower().split():
             self.metadata_edits.append((start, end, ""))
@@ -159,7 +165,11 @@ def tool_page(tool, shell, canonical, related):
         after_tool = managed("related", '<section class="mx-auto max-w-5xl px-5 py-6" aria-labelledby="related-tools-title" data-related-tools>\n'
                              '<h2 id="related-tools-title" class="mb-2 text-lg font-semibold">관련 도구</h2>\n'
                              f'<ul class="list-disc space-y-1 pl-5">\n{links}\n</ul>\n</section>') + after_tool
-    edits = document.metadata_edits + [
+    share_image_edits = [
+        (start, end, f'<meta property="og:image" content="{html.escape(urljoin(canonical, value))}">')
+        for start, end, value in document.share_images
+    ]
+    edits = document.metadata_edits + share_image_edits + [
         (document.head_end, document.head_end, managed("head", head)),
         (document.body_end, document.body_end, after_tool),
         (document.body_start, document.body_start, managed("header", header)),
