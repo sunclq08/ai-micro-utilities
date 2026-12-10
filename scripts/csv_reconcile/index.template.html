@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>__TITLE__</title>
+  <meta name="description" content="__DESCRIPTION__">
+  <style>
+    :root {
+      color-scheme:light;
+      font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+      color:#112831;background:#eef4f3;
+      --ink:#102f35;--muted:#435f64;--line:#cbdad8;--teal:#00675b;--pale:#e1f4ed;
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;line-height:1.55}
+    button,input,select{font:inherit}
+    button,a,input,select,summary{touch-action:manipulation}
+    .wrap{width:min(100% - 2rem,74rem);margin-inline:auto}
+    h1,h2,h3,p{margin:0}
+    .brand-bar{background:#102f35;color:#fff}
+    .brand-inner{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:3.6rem}
+    .brand{font-weight:750;font-size:1rem;letter-spacing:-.025em}
+    .edition{font-size:.78rem;color:#bdede1}
+    .intro{padding:clamp(2rem,5vw,3.75rem) 0 clamp(1.65rem,4vw,2.6rem)}
+    h1{max-width:17ch;font-size:clamp(2.3rem,6.2vw,4.5rem);line-height:1;letter-spacing:-.065em;color:var(--ink)}
+    .lead{max-width:66ch;color:var(--muted);font-size:clamp(1rem,2vw,1.12rem);margin-top:.85rem}
+    .columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:1.05rem;align-items:start}
+    .panel{min-width:0;background:#fff;border:1px solid var(--line);border-radius:.9rem;padding:clamp(1rem,3vw,1.55rem);box-shadow:0 .3rem 1.2rem #173c3d08}
+    h2{font-size:1.25rem;letter-spacing:-.033em;line-height:1.25}
+    h3{font-size:1rem;letter-spacing:-.015em}
+    .subtle,.small{color:var(--muted)}
+    .subtle{margin-top:.42rem}
+    .small{font-size:.85rem}
+    .control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;margin-top:1rem}
+    .span{grid-column:1/-1}
+    .field{display:grid;min-width:0;gap:.3rem}
+    .field-label,legend{font-size:.88rem;font-weight:700}
+    select,input[type=text]{width:100%;min-width:0;padding:.6rem .65rem;border:1px solid #92aaa8;border-radius:.45rem;color:var(--ink);background:white}
+    input:disabled,select:disabled{background:#edf3f2;color:#4e6566}
+    .file-grid{display:grid;gap:.7rem;margin-top:1rem}
+    .upload{padding:.75rem;border:1px dashed #a2bdb8;border-radius:.65rem;background:#f7fbfa}
+    .file-picker{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .65rem;min-width:0}
+    .file-input{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+    .file-button{display:inline-block;font-size:.85rem;font-weight:650;border:1px solid #9eb7b2;border-radius:.4rem;background:white;color:var(--ink);padding:.4rem .6rem;cursor:pointer}
+    .file-input:focus-visible+.file-button{outline:3px solid #16836e;outline-offset:3px}
+    .selected-file{overflow-wrap:anywhere;display:block}
+    fieldset{min-width:0;margin:0;padding:0;border:0}
+    .check{display:flex;gap:.52rem;align-items:flex-start;font-size:.88rem}
+    .check input{margin-top:.3em;accent-color:var(--teal)}
+    .actions{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
+    button{border:1px solid #9bb3ae;border-radius:.48rem;cursor:pointer;background:white;color:var(--ink);font-weight:680;padding:.56rem .83rem;font-size:.89rem;line-height:1.35}
+    button.primary{border-color:var(--teal);background:var(--teal);color:white}
+    button.primary:hover:not(:disabled){background:#005448}
+    button:not(.primary):hover:not(:disabled){background:var(--pale)}
+    button:disabled{opacity:.56;cursor:default}
+    :focus-visible{outline:3px solid #16836e;outline-offset:3px}
+    .notice{margin-top:.75rem;color:var(--muted);font-size:.89rem}
+    .notice:empty{display:none}
+    .notice[data-error=true]{color:#9b301f}
+    .rule-files{margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem}
+    .mode{margin-top:1rem}
+    .mode-options{display:flex;gap:.7rem;flex-wrap:wrap}
+    .results.full{margin-top:1.1rem;padding-bottom:1.15rem}
+    .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:.95rem 0}
+    .summary>div{background:#edf8f3;border:1px solid #d4e7df;padding:.55rem .75rem;border-radius:.5rem}
+    dt{font-size:.79rem;color:var(--muted);font-weight:620}
+    dd{margin:0;font-variant-numeric:tabular-nums;font-size:1.48rem;line-height:1.2;letter-spacing:-.035em;font-weight:750}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:.5rem;margin-top:.6rem}
+    .scroll-hint{display:none;margin-top:.6rem}
+    table{border-collapse:collapse;width:100%;font-size:.84rem;table-layout:fixed;text-align:left}
+    .exception-table{min-width:58rem}
+    .file-table{min-width:33rem}
+    th,td{padding:.55rem .65rem;vertical-align:top;overflow-wrap:anywhere}
+    th{background:#eff6f5;color:var(--ink);font-size:.8rem}
+    td{border-top:1px solid #e1ecea;white-space:pre-wrap}
+    tr:nth-child(even) td{background:#fafcfb}
+    td[data-number]{font-variant-numeric:tabular-nums}
+    .issue-type{font-weight:690;color:#754619}
+    .pager{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:.75rem}
+    details{margin-top:1.1rem;padding-bottom:.1rem;color:var(--muted)}
+    details p+ p{margin-top:.45rem}
+    summary{color:var(--ink);cursor:pointer;font-weight:700;margin-bottom:.55rem}
+    footer.local-note{margin:1.1rem 0 2.5rem;color:var(--muted);font-size:.84rem}
+    body>header:not(.brand-bar),body>footer:not(.local-note){padding:.7rem 1rem;background:white}
+    body>header a,body>footer a{color:var(--teal)}
+    @media(max-width:44rem){.columns{grid-template-columns:minmax(0,1fr)}.scroll-hint{display:block}}
+    @media(max-width:26rem){.control-grid{grid-template-columns:minmax(0,1fr)}.summary>div{padding:.4rem}.summary dd{font-size:1.25rem}}
+  </style>
+</head>
+<body>
+  <header class="brand-bar"><div class="wrap brand-inner"><span class="brand">CSV Reconciler</span><span class="edition">__EDITION__ edition</span></div></header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Reconcile CSV exports</h1>
+      <p class="lead">__DESCRIPTION__</p>
+    </div>
+    <form id="workspace" class="columns">
+      <section class="panel" aria-labelledby="files-title">
+        <h2 id="files-title">Source files</h2>
+        <p class="subtle">Use UTF-8 comma-separated files with a header row. Files may be up to 2 MiB each.</p>
+        __MODES__
+        <div class="file-grid">
+          <div class="field upload">
+            <span class="field-label" id="reference-file-label">Reference CSV</span>
+            <div class="file-picker">
+              <input class="file-input" id="reference-file" type="file" accept=".csv,text/csv" aria-labelledby="reference-file-label" aria-describedby="reference-file-state">
+              <label class="file-button" for="reference-file">Choose CSV</label>
+              <span class="small selected-file" id="reference-file-state">No file selected</span>
+            </div>
+          </div>
+          <div class="field upload">
+            <span class="field-label" id="actual-file-label">Actual CSV</span>
+            <div class="file-picker">
+              <input class="file-input" id="actual-file" type="file" accept=".csv,text/csv" aria-labelledby="actual-file-label" aria-describedby="actual-file-state">
+              <label class="file-button" for="actual-file">Choose CSV</label>
+              <span class="small selected-file" id="actual-file-state">No file selected</span>
+            </div>
+          </div>
+        </div>
+        <div class="actions"><button type="button" id="demo">Load sample data</button></div>
+        <p id="files-note" class="notice" role="status"></p>
+      </section>
+      <section class="panel" aria-labelledby="rules-title">
+        <h2 id="rules-title">Match and comparison rules</h2>
+        <p class="subtle" id="columns-help">Choose the column that identifies each record in both files.</p>
+        <fieldset class="control-grid" id="rule-fields" disabled aria-describedby="columns-help">
+          <div class="field">
+            <label class="field-label" for="firstKey">Primary key column</label>
+            <select id="firstKey"></select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="secondKey">Second key column</label>
+            <select id="secondKey"></select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="amount">Amount column</label>
+            <select id="amount"></select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="tolerance">Amount tolerance</label>
+            <input id="tolerance" type="text" inputmode="decimal" autocomplete="off" maxlength="32" disabled>
+          </div>
+          <label class="check span" for="compareText"><input id="compareText" type="checkbox" checked> Compare other shared columns as text</label>
+        </fieldset>
+        __SAVED_RULES__
+        <div class="actions"><button type="submit" class="primary" id="run" disabled>Compare files</button></div>
+        <p class="notice" id="run-note" role="status"></p>
+      </section>
+    </form>
+    <section class="panel results full" id="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title">Reconciliation results</h2>
+      <dl class="summary">
+        <div><dt>File pairs compared</dt><dd id="compared">0</dd></div>
+        <div><dt>Record keys checked</dt><dd id="keys">0</dd></div>
+        <div><dt>Exceptions</dt><dd id="exception-count">0</dd></div>
+      </dl>
+      <p class="small" id="unique-matches"></p>
+      __BATCH_SUMMARY__
+      <div class="actions" id="result-actions"__EXPORT_ATTRIBUTE__>__EXPORT__</div>
+      <p id="empty" class="notice">No exceptions were found for the selected rules.</p>
+      <p id="scroll-hint" class="small scroll-hint">Scroll the table to see amounts and details.</p>
+      <div class="table-wrap" id="exception-wrap" role="region" aria-label="Exceptions" aria-describedby="scroll-hint" tabindex="0">
+        <table class="exception-table" aria-label="Exception details">
+          <colgroup><col style="width:12%"><col style="width:12%"><col style="width:15%"><col style="width:10%"><col style="width:12%"><col style="width:12%"><col style="width:9%"><col style="width:18%"></colgroup>
+          <thead><tr><th scope="col">File pair</th><th scope="col">Record key</th><th scope="col">Issue</th><th scope="col">Column</th><th scope="col">Reference</th><th scope="col">Actual</th><th scope="col">Difference</th><th scope="col">Details</th></tr></thead>
+          <tbody id="exception-rows"></tbody>
+        </table>
+      </div>
+      <div class="pager" id="pager" hidden>
+        <button type="button" id="previous">Previous</button><span id="page-status" aria-live="polite"></span><button type="button" id="next">Next</button>
+      </div>
+    </section>
+    <details>
+      <summary>File format and matching</summary>
+      <p>Header names match without regard to case or surrounding spaces. Keys are compared as case-sensitive text after trimming spaces. Leading zeros are preserved when matching. Choose a second key when one column alone is not unique.</p>
+      <p>For an amount column, use a decimal point and up to six decimal places. Difference equals actual minus reference. A difference equal to the tolerance is accepted. Missing and duplicate keys are reported before amounts are compared.</p>
+    </details>
+    <footer class="local-note">All CSV processing happens on this device.</footer>
+  </main>
+  <script>
+__SCRIPTS__
+  </script>
+</body>
+</html>
