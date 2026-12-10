@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>__TITLE__</title>
   <meta name="description" content="__DESCRIPTION__">
+  <meta name="tool-category" content="개발·데이터">
+  <meta name="hub-description" content="CSV 검산과 두 파일 대조를 위한 영문 도구입니다. 금액 차이, 누락 행, 중복 키를 파일 업로드 없이 확인하세요.">
   <style>
     :root {
       color-scheme:light;
@@ -68,9 +70,9 @@
     dt{font-size:.79rem;color:var(--muted);font-weight:620}
     dd{margin:0;font-variant-numeric:tabular-nums;font-size:1.48rem;line-height:1.2;letter-spacing:-.035em;font-weight:750}
     .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:.5rem;margin-top:.6rem}
-    .scroll-hint{display:none;margin-top:.6rem}
     table{border-collapse:collapse;width:100%;font-size:.84rem;table-layout:fixed;text-align:left}
     .exception-table{min-width:58rem}
+    .cell-label{display:none}
     .file-table{min-width:33rem}
     th,td{padding:.55rem .65rem;vertical-align:top;overflow-wrap:anywhere}
     th{background:#eff6f5;color:var(--ink);font-size:.8rem}
@@ -79,13 +81,28 @@
     td[data-number]{font-variant-numeric:tabular-nums}
     .issue-type{font-weight:690;color:#754619}
     .pager{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:.75rem}
+    .how-to{margin-top:1.1rem}
+    .how-to ol{padding-inline-start:1.45rem}
+    .how-to li+li{margin-top:.35rem}
     details{margin-top:1.1rem;padding-bottom:.1rem;color:var(--muted)}
     details p+ p{margin-top:.45rem}
     summary{color:var(--ink);cursor:pointer;font-weight:700;margin-bottom:.55rem}
     footer.local-note{margin:1.1rem 0 2.5rem;color:var(--muted);font-size:.84rem}
     body>header:not(.brand-bar),body>footer:not(.local-note){padding:.7rem 1rem;background:white}
     body>header a,body>footer a{color:var(--teal)}
-    @media(max-width:44rem){.columns{grid-template-columns:minmax(0,1fr)}.scroll-hint{display:block}}
+    @media(max-width:64rem){
+      #exception-wrap{border:0;overflow:visible}
+      .exception-table{display:block;min-width:0}
+      .exception-table colgroup{display:none}
+      .exception-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+      .exception-table tbody{display:grid;gap:.65rem}
+      .exception-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:white;border:1px solid var(--line);border-radius:.5rem}
+      .exception-table tbody td{display:block;border:0;padding:.42rem .58rem}
+      .exception-table tr:nth-child(even) td{background:transparent}
+      .exception-table td:last-child{grid-column:1/-1;border-top:1px solid #e1ecea}
+      .cell-label{display:block;color:var(--muted);font-size:.78rem;font-weight:680;margin-bottom:.1rem}
+    }
+    @media(max-width:44rem){.columns{grid-template-columns:minmax(0,1fr)}}
     @media(max-width:26rem){.control-grid{grid-template-columns:minmax(0,1fr)}.summary>div{padding:.4rem}.summary dd{font-size:1.25rem}}
   </style>
 </head>
@@ -119,7 +136,10 @@
             </div>
           </div>
         </div>
-        <div class="actions"><button type="button" id="demo">Load sample data</button></div>
+        <div class="actions">
+          <button type="button" id="demo">Load sample data</button>
+          <button type="button" id="clear-files" disabled>Clear files</button>
+        </div>
         <p id="files-note" class="notice" role="status"></p>
       </section>
       <section class="panel" aria-labelledby="rules-title">
@@ -150,7 +170,7 @@
       </section>
     </form>
     <section class="panel results full" id="results" aria-labelledby="results-title" hidden>
-      <h2 id="results-title">Reconciliation results</h2>
+      <h2 id="results-title" tabindex="-1">Reconciliation results</h2>
       <dl class="summary">
         <div><dt>File pairs compared</dt><dd id="compared">0</dd></div>
         <div><dt>Record keys checked</dt><dd id="keys">0</dd></div>
@@ -160,17 +180,25 @@
       __BATCH_SUMMARY__
       <div class="actions" id="result-actions"__EXPORT_ATTRIBUTE__>__EXPORT__</div>
       <p id="empty" class="notice">No exceptions were found for the selected rules.</p>
-      <p id="scroll-hint" class="small scroll-hint">Scroll the table to see amounts and details.</p>
-      <div class="table-wrap" id="exception-wrap" role="region" aria-label="Exceptions" aria-describedby="scroll-hint" tabindex="0">
-        <table class="exception-table" aria-label="Exception details">
+      <div class="table-wrap" id="exception-wrap" role="region" aria-label="Exceptions" tabindex="0">
+        <table class="exception-table" role="table" aria-label="Exception details">
           <colgroup><col style="width:12%"><col style="width:12%"><col style="width:15%"><col style="width:10%"><col style="width:12%"><col style="width:12%"><col style="width:9%"><col style="width:18%"></colgroup>
-          <thead><tr><th scope="col">File pair</th><th scope="col">Record key</th><th scope="col">Issue</th><th scope="col">Column</th><th scope="col">Reference</th><th scope="col">Actual</th><th scope="col">Difference</th><th scope="col">Details</th></tr></thead>
-          <tbody id="exception-rows"></tbody>
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">File pair</th><th role="columnheader" scope="col">Record key</th><th role="columnheader" scope="col">Issue</th><th role="columnheader" scope="col">Column</th><th role="columnheader" scope="col">Reference</th><th role="columnheader" scope="col">Actual</th><th role="columnheader" scope="col">Difference</th><th role="columnheader" scope="col">Details</th></tr></thead>
+          <tbody id="exception-rows" role="rowgroup"></tbody>
         </table>
       </div>
       <div class="pager" id="pager" hidden>
         <button type="button" id="previous">Previous</button><span id="page-status" aria-live="polite"></span><button type="button" id="next">Next</button>
       </div>
+    </section>
+    <section class="panel how-to" aria-labelledby="how-to-title">
+      <h2 id="how-to-title">How to compare two CSV files</h2>
+      <ol>
+        <li>Choose your expected records as the reference and the latest export as the actual file. Or select <strong>Load sample data</strong> to try the tool.</li>
+        <li>Select a shared ID column. Use a second key if a record repeats across periods or projects. For numeric differences, select an amount column and set the tolerance you accept.</li>
+        <li>Select the comparison button and review the exceptions. For example, an actual amount of 125.75 against a reference of 120.50 gives a difference of +5.25.</li>
+      </ol>
+      <p>Missing records appear on the side where they are needed. Duplicate keys need review before the tool can compare their values.</p>
     </section>
     <details>
       <summary>File format and matching</summary>

@@ -41,7 +41,7 @@ def render(shared, pro_kit=None):
     replacements = {
         **blocks,
         "EDITION": edition,
-        "TITLE": html.escape(f"Offline CSV Reconciler {edition} | Compare CSV Files"),
+        "TITLE": html.escape(f"Compare CSV Files Offline | CSV Reconciler {edition}"),
         "DESCRIPTION": html.escape(description),
         "EXPORT_ATTRIBUTE": "" if pro_kit else " hidden",
         "SCRIPTS": script,

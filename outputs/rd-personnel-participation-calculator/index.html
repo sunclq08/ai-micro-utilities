@@ -155,7 +155,7 @@
       </form>
       <p id="compare-status" class="muted" role="status" hidden></p>
       <div id="compare-results" hidden>
-        <h3 id="compare-result-title">대조 결과</h3>
+        <h3 id="compare-result-title" tabindex="-1">대조 결과</h3>
         <dl class="compare-totals">
           <div><dt>계획 합계(만 원)</dt><dd id="compare-plan-total"></dd></div>
           <div><dt>실제 합계(만 원)</dt><dd id="compare-actual-total"></dd></div>
@@ -762,6 +762,7 @@
         renderComparison();
         compareResults.hidden = false;
         announce(compareStatus, `${grouped.format(rows.length)}건 대조 완료 · 보류 ${grouped.format(onHold)}건`);
+        document.querySelector('#compare-result-title').focus();
       } catch (error) {
         if (version === comparisonVersion) announce(compareStatus, error.message);
       }

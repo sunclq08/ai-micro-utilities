@@ -4,6 +4,7 @@
   const pro = typeof ReconcilePro === 'undefined' ? null : ReconcilePro;
   const sides = ['reference', 'actual'];
   const fields = ['firstKey', 'secondKey', 'amount', 'tolerance', 'compareText'];
+  const exceptionHeaders = Array.from(document.querySelectorAll('.exception-table th'), header => header.textContent);
   const pageSize = 40;
   const state = {
     mode: 'single', files: { reference: [], actual: [] }, work: [], columns: new Map(),
@@ -42,6 +43,7 @@
   }
 
   function showFiles() {
+    byId('clear-files').disabled = !sides.some(side => state.files[side].length);
     for (const side of sides) {
       const names = state.files[side].map(file => file.name);
       byId(side + '-file-state').textContent = names.length
@@ -141,26 +143,45 @@
     fillRuleControls();
   }
 
-  function setMode(mode) {
-    if (mode === state.mode) return;
-    state.mode = mode;
+  function clearFiles() {
     state.sample = false;
     for (const side of sides) {
       const input = byId(side + '-file');
       input.value = '';
-      input.multiple = mode === 'batch';
+      input.multiple = state.mode === 'batch';
       state.files[side] = [];
     }
     refreshFiles();
   }
 
+  function setMode(mode) {
+    if (mode === state.mode) return;
+    state.mode = mode;
+    clearFiles();
+  }
+
   function appendRow(body, values, issueRow) {
     const row = body.insertRow();
-    if (issueRow) row.dataset.issue = issueRow.code;
+    if (issueRow) {
+      row.dataset.issue = issueRow.code;
+      row.setAttribute('role', 'row');
+    }
     for (const [index, value] of values.entries()) {
       const cell = row.insertCell();
       const text = String(value);
-      cell.textContent = text.length > 480 ? text.slice(0, 480) + '…' : text || '—';
+      const display = text.length > 480 ? text.slice(0, 480) + '…' : text || '—';
+      if (issueRow) {
+        cell.setAttribute('role', 'cell');
+        const label = document.createElement('span');
+        label.className = 'cell-label';
+        label.setAttribute('aria-hidden', 'true');
+        label.textContent = exceptionHeaders[index];
+        const content = document.createElement('span');
+        content.textContent = display;
+        cell.append(label, content);
+      } else {
+        cell.textContent = display;
+      }
       if (issueRow && index === 2) cell.className = 'issue-type';
       if (issueRow && index === 6) cell.dataset.number = '';
     }
@@ -183,7 +204,6 @@
     byId('empty').textContent = state.report.keysChecked
       ? 'No exceptions were found for the selected rules.' : 'No data rows were available to compare.';
     byId('exception-wrap').hidden = !rows.length;
-    byId('scroll-hint').hidden = !rows.length;
   }
 
   function showResults() {
@@ -227,6 +247,9 @@
       state.report = report;
       showResults();
       announce('run-note', 'Review complete. ' + report.exceptions.length.toLocaleString('en') + ' exceptions.');
+      if (document.activeElement === document.body || document.activeElement === byId('run')) {
+        byId('results-title').focus();
+      }
     } catch (error) {
       if (version === state.reportVersion) announce('run-note', error.message, true);
     } finally {
@@ -268,6 +291,10 @@
     state.rule = { ...Reconcile.defaultRule, firstKey: 'record_id', amount: 'amount' };
     state.files = sampleFiles();
     refreshFiles();
+  });
+  byId('clear-files').addEventListener('click', () => {
+    clearFiles();
+    byId('reference-file').focus();
   });
   byId('previous').addEventListener('click', () => { state.page--; showExceptionPage(); });
   byId('next').addEventListener('click', () => { state.page++; showExceptionPage(); });
