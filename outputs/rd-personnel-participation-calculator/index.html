@@ -155,7 +155,7 @@
       </form>
       <p id="compare-status" class="muted" role="status" hidden></p>
       <div id="compare-results" hidden>
-        <h3 id="compare-result-title">대조 결과</h3>
+        <h3 id="compare-result-title" tabindex="-1">대조 결과</h3>
         <dl class="compare-totals">
           <div><dt>계획 합계(만 원)</dt><dd id="compare-plan-total"></dd></div>
           <div><dt>실제 합계(만 원)</dt><dd id="compare-actual-total"></dd></div>
@@ -535,52 +535,82 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function parseCsv(text) {
-      const records = [];
-      let line = 1;
-      let recordLine = line;
-      let cells = [];
-      let value = '';
-      let state = 'start';
-      function finishRecord() {
-        cells.push(value);
-        if (cells.some((cell) => cell.trim())) records.push({ line: recordLine, cells });
-        cells = [];
-        value = '';
-        state = 'start';
-      }
-      for (let index = 0; index < text.length; index++) {
-        const character = text[index];
-        const newline = character === '\n' || character === '\r';
-        if (newline && character === '\r' && text[index + 1] === '\n') index++;
-        if (state === 'quoted') {
-          if (character === '"') {
-            if (text[index + 1] === '"') {
-              value += '"';
-              index++;
-            } else state = 'closed';
-          } else value += newline ? '\n' : character;
-        } else if (newline) {
-          finishRecord();
-          recordLine = line + 1;
-        } else if (character === ',') {
+    /* SHARED CSV RECORDS START */
+    // Shared by the R&D calculator and both editions of the offline reconciler.
+    const CsvRecords = (() => {
+      function parse(text, { language = 'en', keepEmptyRows = false } = {}) {
+        const records = [];
+        let line = 1;
+        let recordLine = line;
+        let cells = [];
+        let value = '';
+        let state = 'start';
+        let quotedField = false;
+
+        function finishRecord() {
           cells.push(value);
+          if (cells.some((cell) => cell.trim()) || (keepEmptyRows && (cells.length > 1 || quotedField))) {
+            records.push({ line: recordLine, cells });
+          }
+          cells = [];
           value = '';
           state = 'start';
-        } else if (character === '"' && state === 'start') {
-          state = 'quoted';
-        } else if (character === '"' || state === 'closed') {
-          throw new Error(`CSV ${line}행의 따옴표를 확인하세요.`);
-        } else {
-          value += character;
-          state = 'plain';
+          quotedField = false;
         }
-        if (newline) line++;
+
+        for (let index = 0; index < text.length; index++) {
+          const character = text[index];
+          const newline = character === '\n' || character === '\r';
+          if (newline && character === '\r' && text[index + 1] === '\n') index++;
+          if (state === 'quoted') {
+            if (character === '"') {
+              if (text[index + 1] === '"') {
+                value += '"';
+                index++;
+              } else state = 'closed';
+            } else value += newline ? '\n' : character;
+          } else if (newline) {
+            finishRecord();
+            recordLine = line + 1;
+          } else if (character === ',') {
+            cells.push(value);
+            value = '';
+            state = 'start';
+          } else if (character === '"' && state === 'start') {
+            state = 'quoted';
+            quotedField = true;
+          } else if (character === '"' || state === 'closed') {
+            throw new Error(language === 'ko'
+              ? `CSV ${line}행의 따옴표를 확인하세요.`
+              : `Unexpected quote or text after a closing quote at line ${line}.`);
+          } else {
+            value += character;
+            state = 'plain';
+          }
+          if (newline) line++;
+        }
+        if (state === 'quoted') {
+          throw new Error(language === 'ko'
+            ? `CSV ${recordLine}행에 닫는 따옴표가 없습니다.`
+            : `Unclosed quoted field in the record starting on line ${recordLine}.`);
+        }
+        finishRecord();
+        return records;
       }
-      if (state === 'quoted') throw new Error(`CSV ${recordLine}행에 닫는 따옴표가 없습니다.`);
-      finishRecord();
-      return records;
-    }
+
+      function keyFor(values) {
+        return JSON.stringify(values);
+      }
+
+      function* pairs(reference, actual) {
+        for (const key of new Set([...reference.keys(), ...actual.keys()])) {
+          yield [key, reference.get(key), actual.get(key)];
+        }
+      }
+
+      return { parse, keyFor, pairs };
+    })();
+    /* SHARED CSV RECORDS END */
 
     async function readCsvFile(file) {
       if (file.size > 2 * 1024 * 1024) throw new Error('CSV 파일은 2MB까지 가져올 수 있습니다.');
@@ -593,7 +623,7 @@
     }
 
     function readCsv(text, forComparison = false) {
-      const [header, ...records] = parseCsv(text);
+      const [header, ...records] = CsvRecords.parse(text, { language: 'ko' });
       if (!header || (!records.length && !forComparison)) throw new Error('헤더와 한 줄 이상의 데이터가 필요합니다. CSV 양식을 확인하세요.');
       const labels = header.cells.map((value) => value.trim().toLowerCase());
       const columns = new Map();
@@ -643,7 +673,7 @@
         const amount = monthlyAmount(base, Math.round(rate * 100));
         for (let number = firstMonth; number < firstMonth + months; number++) {
           const month = monthText(number);
-          const key = JSON.stringify([month, person, project]);
+          const key = CsvRecords.keyFor([month, person, project]);
           const payment = payments.get(key);
           if (payment) payment.count++;
           else payments.set(key, { month, person, project, amount, count: 1 });
@@ -659,9 +689,7 @@
       let planTotal = 0n;
       let actualTotal = 0n;
       let matched = 0;
-      for (const key of new Set([...planned.keys(), ...actual.keys()])) {
-        const plan = planned.get(key);
-        const paid = actual.get(key);
+      for (const [, plan, paid] of CsvRecords.pairs(planned, actual)) {
         const { month, person, project } = plan ?? paid;
         const planAmount = plan?.count === 1 ? plan.amount : undefined;
         const actualAmount = paid?.count === 1 ? paid.amount : undefined;
@@ -734,6 +762,7 @@
         renderComparison();
         compareResults.hidden = false;
         announce(compareStatus, `${grouped.format(rows.length)}건 대조 완료 · 보류 ${grouped.format(onHold)}건`);
+        document.querySelector('#compare-result-title').focus();
       } catch (error) {
         if (version === comparisonVersion) announce(compareStatus, error.message);
       }

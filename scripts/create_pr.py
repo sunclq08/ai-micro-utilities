@@ -183,6 +183,9 @@ def build_distribution(root, revision, artifacts):
     build_paths = (
         "assets/common.js",
         "assets/month-close-csv-free-preview-ko.pdf",
+        "assets/rd-month-close-actual-sample.csv",
+        "assets/rd-month-close-multi-month-sample.csv",
+        "assets/rd-month-close-plan-sample.csv",
         "assets/rd-month-close-preview-calculator.csv",
         "assets/tool-shell.json",
         "scripts/build_site.py",

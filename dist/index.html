@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>웹 유틸리티 허브</title>
-  <meta name="description" content="계산기와 파일 변환기 등 브라우저에서 바로 쓰는 실무 웹 도구 모음입니다.">
+  <meta name="description" content="R&D 인건비 월별 정산, CSV 파일 대조, 정규표현식 테스트, 드론 촬영 GSD 계산을 브라우저에서 바로 시작하세요.">
   <link rel="canonical" href="https://ai-micro-utilities.pages.dev/">
   <meta property="og:title" content="웹 유틸리티 허브">
-  <meta property="og:description" content="계산기와 파일 변환기 등 브라우저에서 바로 쓰는 실무 웹 도구 모음입니다.">
+  <meta property="og:description" content="R&amp;D 인건비 월별 정산, CSV 파일 대조, 정규표현식 테스트, 드론 촬영 GSD 계산을 브라우저에서 바로 시작하세요.">
   <meta property="og:url" content="https://ai-micro-utilities.pages.dev/">
   <meta name="google-site-verification" content="BOFH_iXdhu3i0qKdDl_t11gHdVlbVOfqE8YlWQNpHOY">
   <meta name="naver-site-verification" content="d9c83499ee0d12b599785a532c983803a36e2e31">
@@ -23,7 +23,12 @@
     header p { margin:1rem 0 0; color:#c2d5ea; max-width:38rem; line-height:1.65; }
     main { padding:2rem 1.25rem 4rem; }
     label { display:block; font-weight:700; margin-bottom:.65rem; }
-    input { width:100%; max-width:38rem; font:inherit; color:inherit; background:#fff; border:1px solid #8b9eb6; border-radius:.6rem; padding:.9rem 1rem; }
+    .filters { display:grid; grid-template-columns:minmax(12rem,2fr) minmax(9rem,1fr) auto; align-items:end; gap:.8rem; max-width:46rem; }
+    .filters input, .filters select, .filters button { width:100%; min-height:3.1rem; font:inherit; color:inherit; background:#fff; border:1px solid #8b9eb6; border-radius:.6rem; padding:.7rem .85rem; }
+    .filters button { cursor:pointer; }
+    .filters button:disabled { cursor:default; color:#52657b; }
+    @media(max-width:36rem) { .filters { grid-template-columns:minmax(0,1fr) auto; } .filters div:first-child { grid-column:1/-1; } }
+    @media(max-width:22rem) { .filters { grid-template-columns:minmax(0,1fr); } }
     :focus-visible { outline:3px solid #0068ab; outline-offset:4px; }
     .status { color:#43566e; margin:1.4rem 0 .7rem; }
     ul { list-style:none; margin:0; padding:0; display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); }
@@ -32,7 +37,7 @@
     .card a { color:#064f86; text-underline-offset:.2em; }
     .card h2 { font-size:1.25rem; margin:0 0 .65rem; }
     .card p { line-height:1.55; color:#43566e; margin:0 0 .65rem; }
-    .slug { color:#52657b; font-size:.875rem; overflow-wrap:anywhere; }
+    .category { color:#52657b; font-size:.875rem; }
     .empty { padding:1rem 1.25rem; border:1px dashed #91a5bd; border-radius:.75rem; }
     footer { border-top:1px solid #cbd8e5; padding:1.25rem; }
     .site-links { display:flex; flex-wrap:wrap; gap:.5rem 1rem; }
@@ -40,15 +45,21 @@
   </style>
 </head>
 <body>
-  <header><div class="wrap"><h1>웹 유틸리티 허브</h1><p>계산기와 파일 변환기 등 브라우저에서 바로 쓰는 실무 웹 도구 모음입니다.</p></div></header>
+  <header><div class="wrap"><h1>웹 유틸리티 허브</h1><p>R&D 인건비 월별 정산, CSV 파일 대조, 정규표현식 테스트, 드론 촬영 GSD 계산을 브라우저에서 바로 시작하세요.</p></div></header>
   <main><div class="wrap">
-    <label for="tool-search">도구 검색</label>
-    <input id="tool-search" type="search" placeholder="예: 계산기, CSV" autocomplete="off" data-tool-search>
-    <p class="status" data-tool-status role="status">4개 도구</p>
-    <ul aria-label="웹 도구" id="tool-list"><li class="card" data-tool-card><a href="rd-month-close-guide/index.html"><h2>R&amp;D 인건비 월마감 가이드 | 가명 CSV 예시와 정산표 검토</h2></a><p>가명 CSV를 내려받아 R&amp;D 인건비 참여율과 월별 정산표를 검산하세요. 100% 초과, 시작월 미지정, CSV 헤더 오류를 확인하는 무료 월마감 가이드입니다.</p><span class="slug">rd-month-close-guide</span></li>
-<li class="card" data-tool-card><a href="rd-personnel-participation-calculator/index.html"><h2>R&amp;D 인건비 참여율 계산기</h2></a><p>R&amp;D 참여 내역의 월별 참여율과 인건비를 계산하고, 계획과 실제 CSV를 대조해 차액과 보류 건을 확인하세요. 월별 정산표를 내려받을 수 있습니다.</p><span class="slug">rd-personnel-participation-calculator</span></li>
-<li class="card" data-tool-card><a href="regex-tester/index.html"><h2>정규표현식(Regex) 실시간 테스터</h2></a><p>자바스크립트 정규표현식과 플래그를 입력해 일치 항목과 캡처 그룹을 바로 확인하세요. 전화번호, 사업자등록번호, 이메일 예시를 제공합니다.</p><span class="slug">regex-tester</span></li>
-<li class="card" data-tool-card><a href="drone-gsd-swath-calculator/index.html"><h2>항공·드론 촬영 GSD·촬영폭 계산기</h2></a><p>지면 기준 고도와 카메라 제원을 사용해 수직 촬영의 지상표본거리와 촬영폭을 추정한다.</p><span class="slug">drone-gsd-swath-calculator</span></li></ul>
+    <div class="filters" data-tool-filters hidden>
+      <div><label for="tool-search">도구 검색</label>
+        <input id="tool-search" type="search" placeholder="예: 월마감, CSV 검산" autocomplete="off" data-tool-search></div>
+      <div><label for="tool-category">분류</label>
+        <select id="tool-category" data-tool-category-filter><option value="">전체</option><option>R&amp;D·행정·회계</option><option>개발·데이터</option><option>공간·측량·공학</option></select></div>
+      <button type="button" data-tool-reset>필터 초기화</button>
+    </div>
+    <p class="status" data-tool-status role="status">5개 도구</p>
+    <ul aria-label="웹 도구" id="tool-list"><li class="card" data-tool-card data-tool-category="개발·데이터" data-tool-slug="csv-reconcile"><h2 lang="en"><a href="csv-reconcile/">Compare CSV Files Offline | CSV Reconciler Free</a></h2><p>CSV 검산과 두 파일 대조를 위한 영문 도구입니다. 금액 차이, 누락 행, 중복 키를 파일 업로드 없이 확인하세요.</p><span class="category">개발·데이터</span></li>
+<li class="card" data-tool-card data-tool-category="R&amp;D·행정·회계" data-tool-slug="rd-month-close-guide"><h2><a href="rd-month-close-guide/">R&amp;D 인건비 월마감 가이드 | 가명 CSV 예시와 정산표 검토</a></h2><p>가명 CSV로 참여율 110% 경고, 월별 정산표, 계획과 실제 지급액의 차이를 확인하는 R&amp;D 월마감 가이드입니다.</p><span class="category">R&amp;D·행정·회계</span></li>
+<li class="card" data-tool-card data-tool-category="R&amp;D·행정·회계" data-tool-slug="rd-personnel-participation-calculator"><h2><a href="rd-personnel-participation-calculator/">R&amp;D 인건비 참여율 계산기</a></h2><p>R&amp;D 참여 내역의 월별 참여율과 인건비를 계산하고, 계획과 실제 CSV를 대조해 차액과 보류 건을 확인하세요. 월별 정산표를 내려받을 수 있습니다.</p><span class="category">R&amp;D·행정·회계</span></li>
+<li class="card" data-tool-card data-tool-category="개발·데이터" data-tool-slug="regex-tester"><h2><a href="regex-tester/">정규표현식(Regex) 실시간 테스터</a></h2><p>자바스크립트 정규표현식과 플래그를 입력해 일치 항목과 캡처 그룹을 바로 확인하세요. 전화번호, 사업자등록번호, 이메일 예시를 제공합니다.</p><span class="category">개발·데이터</span></li>
+<li class="card" data-tool-card data-tool-category="공간·측량·공학" data-tool-slug="drone-gsd-swath-calculator"><h2><a href="drone-gsd-swath-calculator/">항공·드론 촬영 GSD·촬영폭 계산기</a></h2><p>센서 크기, 실제 초점거리, 촬영 고도와 이미지 픽셀을 입력해 항공·드론 사진의 가로·세로 GSD(cm/px)와 지상 촬영 범위(m)를 계산하세요.</p><span class="category">공간·측량·공학</span></li></ul>
     <p class="empty" data-tool-empty hidden>아직 등록된 도구가 없습니다.</p>
     <div data-ad-slot="hub-footer" hidden></div>
   </div></main>

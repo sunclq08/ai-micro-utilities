@@ -15,12 +15,13 @@ from tempfile import TemporaryDirectory
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 
 
-DESCRIPTION = "계산기와 파일 변환기 등 브라우저에서 바로 쓰는 실무 웹 도구 모음입니다."
+DESCRIPTION = "R&D 인건비 월별 정산, CSV 파일 대조, 정규표현식 테스트, 드론 촬영 GSD 계산을 브라우저에서 바로 시작하세요."
 HUB_TITLE = "웹 유틸리티 허브"
 MARKER = ".web-utility-factory"
 PUBLIC_ASSETS = (
     "month-close-csv-free-preview-ko.pdf",
     "rd-month-close-actual-sample.csv",
+    "rd-month-close-multi-month-sample.csv",
     "rd-month-close-plan-sample.csv",
     "rd-month-close-preview-calculator.csv",
 )
@@ -53,6 +54,9 @@ class Document(HTMLParser):
         self.title = ""
         self.in_title = False
         self.description = ""
+        self.category = ""
+        self.hub_description = ""
+        self.language = ""
         self.share_images = []
         self.head_end = self.body_start = self.body_end = None
         self.metadata_edits = []
@@ -67,11 +71,18 @@ class Document(HTMLParser):
         start = self.source_offset()
         end = start + len(self.get_starttag_text())
         attributes = {name: value or "" for name, value in attrs}
-        if tag == "title":
+        if tag == "html":
+            self.language = attributes.get("lang", "").strip()
+        elif tag == "title":
             self.in_title = True
         elif tag == "meta" and self.head_end is None:
-            if attributes.get("name", "").lower() == "description":
+            meta_name = attributes.get("name", "").lower()
+            if meta_name == "description":
                 self.description = self.description or attributes.get("content", "")
+            elif meta_name == "tool-category":
+                self.category = attributes.get("content", "").strip()
+            elif meta_name == "hub-description":
+                self.hub_description = attributes.get("content", "").strip()
             names = {attributes.get(attr, "").lower() for attr in ("property", "name")}
             if "og:image" in names and (image := attributes.get("content", "").strip()):
                 self.share_images.append((start, end, image))
@@ -155,7 +166,7 @@ def tool_page(tool, shell, canonical, related):
     footer = footer.replace("</footer>", "\n  " + info_links("../") + "\n</footer>")
     after_tool = managed("footer", footer)
     if related:
-        links = "\n".join(f'  <li><a href="../{alt.directory_url}index.html" class="underline">{html.escape(alt.title)}</a></li>' for alt in related)
+        links = "\n".join(f'  <li><a href="../{alt.directory_url}" class="underline">{html.escape(alt.title)}</a></li>' for alt in related)
         after_tool = managed("related", '<section class="mx-auto max-w-5xl px-5 py-6" aria-labelledby="related-tools-title" data-related-tools>\n'
                              '<h2 id="related-tools-title" class="mb-2 text-lg font-semibold">관련 도구</h2>\n'
                              f'<ul class="list-disc space-y-1 pl-5">\n{links}\n</ul>\n</section>') + after_tool
@@ -174,12 +185,25 @@ def tool_page(tool, shell, canonical, related):
 
 
 def hub_page(tools, canonical, verification):
-    cards_html = "\n".join(
-        '<li class="card" data-tool-card>'
-        f'<a href="{tool.directory_url}index.html"><h2>{html.escape(tool.title)}</h2></a>'
-        + (f'<p>{html.escape(tool.description)}</p>' if tool.description else "")
-        + f'<span class="slug">{html.escape(tool.slug)}</span></li>'
-        for tool in tools
+    cards = []
+    for tool in tools:
+        description = tool.document.hub_description or tool.description
+        category = html.escape(tool.category)
+        language = html.escape(tool.document.language)
+        heading_lang = f' lang="{language}"' if language and language != "ko" else ""
+        paragraph_lang = "" if tool.document.hub_description else heading_lang
+        card = (
+            f'<li class="card" data-tool-card data-tool-category="{category}" data-tool-slug="{html.escape(tool.slug)}">'
+            f'<h2{heading_lang}><a href="{tool.directory_url}">{html.escape(tool.title)}</a></h2>'
+        )
+        if description:
+            card += f'<p{paragraph_lang}>{html.escape(description)}</p>'
+        if category:
+            card += f'<span class="category">{category}</span>'
+        cards.append(card + "</li>")
+    cards_html = "\n".join(cards)
+    category_options = "".join(
+        f'<option>{html.escape(category)}</option>' for category in sorted({tool.category for tool in tools if tool.category})
     )
     empty = ' hidden' if tools else ''
     verification_tags = "".join(
@@ -206,7 +230,12 @@ def hub_page(tools, canonical, verification):
     header p {{ margin:1rem 0 0; color:#c2d5ea; max-width:38rem; line-height:1.65; }}
     main {{ padding:2rem 1.25rem 4rem; }}
     label {{ display:block; font-weight:700; margin-bottom:.65rem; }}
-    input {{ width:100%; max-width:38rem; font:inherit; color:inherit; background:#fff; border:1px solid #8b9eb6; border-radius:.6rem; padding:.9rem 1rem; }}
+    .filters {{ display:grid; grid-template-columns:minmax(12rem,2fr) minmax(9rem,1fr) auto; align-items:end; gap:.8rem; max-width:46rem; }}
+    .filters input, .filters select, .filters button {{ width:100%; min-height:3.1rem; font:inherit; color:inherit; background:#fff; border:1px solid #8b9eb6; border-radius:.6rem; padding:.7rem .85rem; }}
+    .filters button {{ cursor:pointer; }}
+    .filters button:disabled {{ cursor:default; color:#52657b; }}
+    @media(max-width:36rem) {{ .filters {{ grid-template-columns:minmax(0,1fr) auto; }} .filters div:first-child {{ grid-column:1/-1; }} }}
+    @media(max-width:22rem) {{ .filters {{ grid-template-columns:minmax(0,1fr); }} }}
     :focus-visible {{ outline:3px solid #0068ab; outline-offset:4px; }}
     .status {{ color:#43566e; margin:1.4rem 0 .7rem; }}
     ul {{ list-style:none; margin:0; padding:0; display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); }}
@@ -215,7 +244,7 @@ def hub_page(tools, canonical, verification):
     .card a {{ color:#064f86; text-underline-offset:.2em; }}
     .card h2 {{ font-size:1.25rem; margin:0 0 .65rem; }}
     .card p {{ line-height:1.55; color:#43566e; margin:0 0 .65rem; }}
-    .slug {{ color:#52657b; font-size:.875rem; overflow-wrap:anywhere; }}
+    .category {{ color:#52657b; font-size:.875rem; }}
     .empty {{ padding:1rem 1.25rem; border:1px dashed #91a5bd; border-radius:.75rem; }}
     footer {{ border-top:1px solid #cbd8e5; padding:1.25rem; }}
     .site-links {{ display:flex; flex-wrap:wrap; gap:.5rem 1rem; }}
@@ -225,8 +254,13 @@ def hub_page(tools, canonical, verification):
 <body>
   <header><div class="wrap"><h1>{HUB_TITLE}</h1><p>{DESCRIPTION}</p></div></header>
   <main><div class="wrap">
-    <label for="tool-search">도구 검색</label>
-    <input id="tool-search" type="search" placeholder="예: 계산기, CSV" autocomplete="off" data-tool-search>
+    <div class="filters" data-tool-filters hidden>
+      <div><label for="tool-search">도구 검색</label>
+        <input id="tool-search" type="search" placeholder="예: 월마감, CSV 검산" autocomplete="off" data-tool-search></div>
+      <div><label for="tool-category">분류</label>
+        <select id="tool-category" data-tool-category-filter><option value="">전체</option>{category_options}</select></div>
+      <button type="button" data-tool-reset>필터 초기화</button>
+    </div>
     <p class="status" data-tool-status role="status">{len(tools)}개 도구</p>
     <ul aria-label="웹 도구" id="tool-list">{cards_html}</ul>
     <p class="empty" data-tool-empty{empty}>아직 등록된 도구가 없습니다.</p>
@@ -334,7 +368,8 @@ def write_site(root, destination, base):
         if folder.name.casefold() in reserved:
             raise ValueError(f"Tool folder conflicts with a reserved site path: {folder.name}")
         source = MANAGED.sub("", index.read_text(encoding="utf-8-sig"))
-        tools.append(Tool(folder.name, categories.get(folder.name, ""), source, Document(source)))
+        document = Document(source)
+        tools.append(Tool(folder.name, categories.get(folder.name) or document.category, source, document))
 
     tools.sort(key=lambda tool: (tool.title.casefold(), tool.slug))
     grouped = {}
