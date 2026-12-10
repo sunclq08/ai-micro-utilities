@@ -19,11 +19,6 @@ DESCRIPTION = "계산기와 파일 변환기 등 브라우저에서 바로 쓰�
 HUB_TITLE = "웹 유틸리티 허브"
 MARKER = ".web-utility-factory"
 PUBLIC_ASSETS = (
-    "launchframe-feature-spotlight.png",
-    "launchframe-before-after.png",
-    "launchframe-guided-setup.png",
-    "launchframe-share.png",
-    "launchframe-spotlight-promo.png",
     "month-close-csv-free-preview-ko.pdf",
     "rd-month-close-actual-sample.csv",
     "rd-month-close-plan-sample.csv",
@@ -39,7 +34,6 @@ INFO_PAGES = {
     <p>페이지와 일부 화면 스타일을 제공하는 Cloudflare Pages와 jsDelivr에 접속할 때는 IP 주소, 요청 주소, 브라우저 정보가 해당 서비스에 전달될 수 있습니다. 자세한 처리 방식은 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 개인정보처리방침</a>과 <a href="https://www.jsdelivr.com/terms/privacy-policy">jsDelivr 개인정보처리방침</a>에서 확인할 수 있습니다.</p>
     <h2>방문 및 성능 분석</h2>
     <p>운영 사이트의 허브와 도구 페이지는 <a href="https://developers.cloudflare.com/web-analytics/about/">Cloudflare Web Analytics</a>를 사용합니다. 방문한 페이지 주소, 유입 경로, 페이지 로드 시간 등 방문 및 성능 통계에 필요한 정보가 Cloudflare로 전달됩니다. 도구 입력값과 계산 결과는 브라우저 내에서만 처리됩니다.</p>
-    <p>Launchframe 상품 링크를 누르면 Gumroad 상품 페이지로 이동합니다. 링크에 포함된 캠페인과 버튼 구분값은 Gumroad의 유입 및 구매 전환 통계에 사용됩니다.</p>
     <h2>쿠키와 광고</h2>
     <p>Cloudflare Web Analytics는 분석용 쿠키나 브라우저 저장소를 사용하지 않습니다. 광고는 현재 미운영 상태입니다. 광고를 도입하면 이용 업체와 쿠키 사용 목적, 선택 방법을 이 페이지에 안내합니다.</p>
     <h2>개인정보 관련 문의</h2>
@@ -280,6 +274,24 @@ def info_page(title, description, content, canonical):
 """
 
 
+NOT_FOUND_PAGE = """<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>페이지를 찾을 수 없습니다 | 웹 유틸리티 허브</title>
+</head>
+<body style="margin:3rem auto;padding:0 1rem;max-width:40rem;font-family:system-ui,sans-serif">
+  <main>
+    <h1>페이지를 찾을 수 없습니다</h1>
+    <a href="/">웹 유틸리티 허브로 이동</a>
+  </main>
+</body>
+</html>
+"""
+
+
 def load_categories(root):
     catalog = root / "topics.json"
     if not catalog.is_file():
@@ -308,7 +320,7 @@ def write_site(root, destination, base):
     folders = sorted(outputs.iterdir()) if outputs.exists() else []
     categories = load_categories(root)
     reserved = {
-        "ads.txt", "assets", "index.html", "robots.txt", "sitemap.xml", "sitemap.txt",
+        "404", "404.html", "ads.txt", "assets", "index.html", "robots.txt", "sitemap.xml", "sitemap.txt",
         *INFO_PAGES, *(Path(name).stem for name in INFO_PAGES),
     }
     tools = []
@@ -339,6 +351,7 @@ def write_site(root, destination, base):
 
     verification = shell.get("site_verification", {}).get(base, {})
     (destination / "index.html").write_text(hub_page(tools, base, verification), encoding="utf-8")
+    (destination / "404.html").write_text(NOT_FOUND_PAGE, encoding="utf-8")
     for name, (title, description, content) in INFO_PAGES.items():
         canonical = base + Path(name).stem
         (destination / name).write_text(info_page(title, description, content, canonical), encoding="utf-8")
