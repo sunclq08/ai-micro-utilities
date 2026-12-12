@@ -1,0 +1,9 @@
+﻿record_id,currency,amount,memo
+R-101,USD,100.00,"Batch A, segment 1"
+R-102,USD,200.00,"Batch ""B"""
+R-103,USD,-20.15,Adjustment
+R-104,EUR,10.01,Pending
+R-106,USD,60.00,Frozen
+R-107,USD,15.00,Repeated
+R-107,USD,15.00,Repeated
+R-108,USD,0.10,Small

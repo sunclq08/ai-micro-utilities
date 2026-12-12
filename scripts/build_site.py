@@ -14,6 +14,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 
+from build_automation import write_automation
+
 
 DESCRIPTION = "계산기와 파일 변환기 등 브라우저에서 바로 쓰는 실무 웹 도구 모음입니다."
 HUB_TITLE = "웹 유틸리티 허브"
@@ -217,6 +219,11 @@ def hub_page(tools, canonical, verification):
     .card p {{ line-height:1.55; color:#43566e; margin:0 0 .65rem; }}
     .slug {{ color:#52657b; font-size:.875rem; overflow-wrap:anywhere; }}
     .empty {{ padding:1rem 1.25rem; border:1px dashed #91a5bd; border-radius:.75rem; }}
+    .workflows {{ margin-top:2rem; border:1px solid #c1dcd3; background:#e6f4ed; border-radius:1rem; padding:1.4rem; color:#124c41; }}
+    .workflows h2 {{ font-size:1.35rem; letter-spacing:-.035em; margin:0; }}
+    .workflows p {{ margin:.65rem 0 1rem; line-height:1.65; }}
+    .workflows a {{ color:#124c41; font-weight:700; text-underline-offset:.25rem; }}
+    .workflows nav {{ display:flex; gap:1rem; flex-wrap:wrap; font-size:.92rem; }}
     footer {{ border-top:1px solid #cbd8e5; padding:1.25rem; }}
     .site-links {{ display:flex; flex-wrap:wrap; gap:.5rem 1rem; }}
     .site-links a {{ color:#064f86; text-underline-offset:.2em; }}
@@ -230,6 +237,15 @@ def hub_page(tools, canonical, verification):
     <p class="status" data-tool-status role="status">{len(tools)}개 도구</p>
     <ul aria-label="웹 도구" id="tool-list">{cards_html}</ul>
     <p class="empty" data-tool-empty{empty}>아직 등록된 도구가 없습니다.</p>
+    <section class="workflows" aria-label="정산 자동화">
+      <h2><a href="automation/">n8n 정산 자동화 예제 3종 (영문) →</a></h2>
+      <p>가명 CSV와 실제 검산 결과를 비교해 보세요. 회원가입이나 내 파일 업로드 없이 확인할 수 있습니다.</p>
+      <nav aria-label="정산 예제 바로가기">
+        <a href="automation/csv-ledger-reconciliation/">계획·실제 원장 대조</a>
+        <a href="automation/duplicate-invoice-detector/">중복 청구서 확인</a>
+        <a href="automation/payment-reconciliation/">결제·환불 정산</a>
+      </nav>
+    </section>
     <div data-ad-slot="hub-footer" hidden></div>
   </div></main>
   <footer><div class="wrap">{info_links()}</div></footer>
@@ -320,7 +336,7 @@ def write_site(root, destination, base):
     folders = sorted(outputs.iterdir()) if outputs.exists() else []
     categories = load_categories(root)
     reserved = {
-        "404", "404.html", "ads.txt", "assets", "index.html", "robots.txt", "sitemap.xml", "sitemap.txt",
+        "404", "404.html", "ads.txt", "assets", "automation", "index.html", "robots.txt", "sitemap.xml", "sitemap.txt",
         *INFO_PAGES, *(Path(name).stem for name in INFO_PAGES),
     }
     tools = []
@@ -356,6 +372,7 @@ def write_site(root, destination, base):
         canonical = base + Path(name).stem
         (destination / name).write_text(info_page(title, description, content, canonical), encoding="utf-8")
         urls.append(canonical)
+    urls.extend(write_automation(root, destination, base, page_metadata))
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for url in urls:
         ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = url
