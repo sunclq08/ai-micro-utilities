@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three n8n guides to CSV reconciliation | AI Micro Utilities</title>
+<meta name="description" content="Read three step-by-step n8n guides to comparing ledgers, finding duplicate invoices and checking payouts. Try each check with sample CSVs and review reports.">
+<link rel="canonical" href="https://ai-micro-utilities.pages.dev/automation/">
+  <meta property="og:title" content="Three n8n guides to CSV reconciliation">
+  <meta property="og:description" content="Read three step-by-step n8n guides to comparing ledgers, finding duplicate invoices and checking payouts. Try each check with sample CSVs and review reports.">
+  <meta property="og:url" content="https://ai-micro-utilities.pages.dev/automation/">
+<link rel="stylesheet" href="../assets/automation/automation.css">
+<script src="../assets/common.js" defer></script>
+<script src="../assets/automation/review.js" defer></script>
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav class="wrap" aria-label="Site"><a class="brand" href="./"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#12584d"/><path d="M8 10h16M8 16h6M8 22h5M17 20l3 3 5-7" fill="none" stroke="#c6f6d9" stroke-width="2.4" stroke-linecap="round"/></svg>AI Micro Utilities</a>
+<a class="back" href="../">All tools <span lang="ko">한국어</span> ↗</a></nav></header>
+<main class="wrap" id="content"><section class="hero"><div><div class="eyebrow">Automation library / Finance</div>
+<h1>CSV reconciliation <em>for n8n</em></h1><p>See what a totals check misses. Read a step-by-step guide on SiPix Lab or try the matching check here with fictional records.</p>
+<a class="primary" href="#workflows">Browse all three guides ↓</a></div><aside><div class="eyebrow"><i></i> Worked example</div><h2>Two errors. One balanced total.</h2><div class="pair"><code>R-101</code><span>100.00 → 135.00</span><strong>+35.00</strong></div><div class="pair"><code>R-102</code><span>200.00 → 165.00</span><strong>−35.00</strong></div><p>These two records total USD 300.00 in each file. A check of the sum alone would miss both changes.</p></aside></section>
+<section id="workflows"><h2>What do you need to check?</h2><div class="cards"><article class="card"><div class="mark"><span>01</span>SiPix Lab · Guide</div><h3><a class="tutorial" href="https://sipixlab.blogspot.com/2026/12/blog-post.html" hreflang="en">How to Reconcile Two CSV Ledgers in n8n When the Totals Match <span aria-hidden="true">↗</span></a></h3><p>Match records by ID and find differences that cancel out in the total. Check missing entries, changes in currency and repeated IDs.</p><a class="practice" href="csv-ledger-reconciliation/">Try the CSV example <span aria-hidden="true">→</span><span class="sr-only"> for Plan vs. actual</span></a></article><article class="card"><div class="mark"><span>02</span>SiPix Lab · Guide</div><h3><a class="tutorial" href="https://sipixlab.blogspot.com/2026/12/n8n-duplicate-invoice-check.html" hreflang="en">How to Find Duplicate Invoices in n8n Without Mixing Up Suppliers <span aria-hidden="true">↗</span></a></h3><p>Find repeated invoice numbers, formatting changes and conflicting totals. Keep unrelated suppliers separate and inspect possible duplicates.</p><a class="practice" href="duplicate-invoice-detector/">Try the CSV example <span aria-hidden="true">→</span><span class="sr-only"> for Duplicate invoices</span></a></article><article class="card"><div class="mark"><span>03</span>SiPix Lab · Guide</div><h3><a class="tutorial" href="https://sipixlab.blogspot.com/2026/12/n8n-payout-reconciliation.html" hreflang="en">How to Reconcile Payouts in n8n and Trace a Two-Cent Bank Difference <span aria-hidden="true">↗</span></a></h3><p>Compare charges less refunds and fees with bank deposits. Spot short payouts, repeated events and missing deposits without mixing currencies.</p><a class="practice" href="payment-reconciliation/">Try the CSV example <span aria-hidden="true">→</span><span class="sr-only"> for Payment reconciliation</span></a></article></div></section>
+<section class="hint"><h2>Which files should I use?</h2><p>Follow each article with its own sample data. The interactive examples here use separate records and column names. Download the inputs and report together to compare them. No sign-in or upload is needed.</p></section></main>
+<footer><div class="wrap"><p>Independent examples for n8n. All records are fictional.</p><nav aria-label="More"><a href="../privacy" hreflang="ko">Privacy (KO)</a><a href="../about" hreflang="ko">About (KO)</a></nav></div></footer>
+</body></html>

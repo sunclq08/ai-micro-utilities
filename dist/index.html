@@ -34,6 +34,11 @@
     .card p { line-height:1.55; color:#43566e; margin:0 0 .65rem; }
     .slug { color:#52657b; font-size:.875rem; overflow-wrap:anywhere; }
     .empty { padding:1rem 1.25rem; border:1px dashed #91a5bd; border-radius:.75rem; }
+    .workflows { margin-top:2rem; border:1px solid #c1dcd3; background:#e6f4ed; border-radius:1rem; padding:1.4rem; color:#124c41; }
+    .workflows h2 { font-size:1.35rem; letter-spacing:-.035em; margin:0; }
+    .workflows p { margin:.65rem 0 1rem; line-height:1.65; }
+    .workflows a { color:#124c41; font-weight:700; text-underline-offset:.25rem; }
+    .workflows nav { display:flex; gap:1rem; flex-wrap:wrap; font-size:.92rem; }
     footer { border-top:1px solid #cbd8e5; padding:1.25rem; }
     .site-links { display:flex; flex-wrap:wrap; gap:.5rem 1rem; }
     .site-links a { color:#064f86; text-underline-offset:.2em; }
@@ -50,6 +55,15 @@
 <li class="card" data-tool-card><a href="regex-tester/index.html"><h2>정규표현식(Regex) 실시간 테스터</h2></a><p>자바스크립트 정규표현식과 플래그를 입력해 일치 항목과 캡처 그룹을 바로 확인하세요. 전화번호, 사업자등록번호, 이메일 예시를 제공합니다.</p><span class="slug">regex-tester</span></li>
 <li class="card" data-tool-card><a href="drone-gsd-swath-calculator/index.html"><h2>항공·드론 촬영 GSD·촬영폭 계산기</h2></a><p>지면 기준 고도와 카메라 제원을 사용해 수직 촬영의 지상표본거리와 촬영폭을 추정한다.</p><span class="slug">drone-gsd-swath-calculator</span></li></ul>
     <p class="empty" data-tool-empty hidden>아직 등록된 도구가 없습니다.</p>
+    <section class="workflows" aria-label="정산 자동화">
+      <h2><a href="automation/" hreflang="en">n8n 정산 자동화 영문 가이드 3편 모아보기 →</a></h2>
+      <p>영문 가이드를 읽거나 아래 예제로 바로 실습해 보세요. 가입하거나 내 파일을 올리지 않고도 가명 CSV와 검산 결과를 비교할 수 있습니다.</p>
+      <nav aria-label="정산 예제 바로가기">
+        <a href="automation/csv-ledger-reconciliation/">계획·실제 원장 대조</a>
+        <a href="automation/duplicate-invoice-detector/">중복 청구서 확인</a>
+        <a href="automation/payment-reconciliation/">결제·환불 정산</a>
+      </nav>
+    </section>
     <div data-ad-slot="hub-footer" hidden></div>
   </div></main>
   <footer><div class="wrap"><nav class="site-links flex flex-wrap gap-x-4 gap-y-2" aria-label="사이트 정보">

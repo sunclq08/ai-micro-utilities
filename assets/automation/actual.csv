@@ -1,0 +1,8 @@
+record_id,currency,amount
+R-101,USD,135.00
+R-102,USD,165.00
+R-103,USD,-20.15
+R-105,EUR,10.01
+R-106,CAD,60.00
+R-107,USD,30.00
+R-108,usd,0.10

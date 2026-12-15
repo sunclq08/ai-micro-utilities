@@ -182,21 +182,24 @@ def build_distribution(root, revision, artifacts):
     pages = {}
     build_paths = (
         "assets/common.js",
+        "assets/rd-month-close-actual-sample.csv",
+        "assets/rd-month-close-plan-sample.csv",
         "assets/month-close-csv-free-preview-ko.pdf",
         "assets/rd-month-close-preview-calculator.csv",
         "assets/tool-shell.json",
         "scripts/build_site.py",
+        "scripts/build_automation.py",
         "topics.json",
     )
     build_sources = {}
-    tree = command(root, "git", "ls-tree", "-r", "-z", revision, "--", "outputs", *build_paths).stdout
+    tree = command(root, "git", "ls-tree", "-r", "-z", revision, "--", "outputs", "assets/automation", *build_paths).stdout
     for entry in filter(None, tree.split(b"\0")):
         metadata, raw_path = entry.split(b"\t", 1)
         mode, _, oid = metadata.split()
         relative = raw_path.decode("utf-8")
         if mode not in (b"100644", b"100755") or relative in artifacts:
             continue
-        if relative in build_paths:
+        if relative in build_paths or re.fullmatch(r"assets/automation/[a-z-]+\.(?:css|js|csv)", relative):
             build_sources[relative] = command(root, "git", "cat-file", "blob", oid.decode("ascii")).stdout
             continue
         parts = relative.split("/")

@@ -5,3 +5,7 @@ https://ai-micro-utilities.pages.dev/regex-tester/
 https://ai-micro-utilities.pages.dev/drone-gsd-swath-calculator/
 https://ai-micro-utilities.pages.dev/privacy
 https://ai-micro-utilities.pages.dev/about
+https://ai-micro-utilities.pages.dev/automation/
+https://ai-micro-utilities.pages.dev/automation/csv-ledger-reconciliation/
+https://ai-micro-utilities.pages.dev/automation/duplicate-invoice-detector/
+https://ai-micro-utilities.pages.dev/automation/payment-reconciliation/

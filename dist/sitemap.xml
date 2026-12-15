@@ -21,4 +21,16 @@
   <url>
     <loc>https://ai-micro-utilities.pages.dev/about</loc>
   </url>
+  <url>
+    <loc>https://ai-micro-utilities.pages.dev/automation/</loc>
+  </url>
+  <url>
+    <loc>https://ai-micro-utilities.pages.dev/automation/csv-ledger-reconciliation/</loc>
+  </url>
+  <url>
+    <loc>https://ai-micro-utilities.pages.dev/automation/duplicate-invoice-detector/</loc>
+  </url>
+  <url>
+    <loc>https://ai-micro-utilities.pages.dev/automation/payment-reconciliation/</loc>
+  </url>
 </urlset>
