@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>R&amp;D 인건비 월마감 가이드 | 가명 CSV 예시와 정산표 검토</title>
   <meta name="description" content="가명 CSV를 내려받아 R&amp;D 인건비 참여율과 월별 정산표를 검산하세요. 100% 초과, 시작월 미지정, CSV 헤더 오류를 확인하는 무료 월마감 가이드입니다.">
+  <meta name="tool-category" content="R&amp;D·행정·회계">
+  <meta name="hub-description" content="가명 CSV로 참여율 110% 경고, 월별 정산표, 계획과 실제 지급액의 차이를 확인하는 R&amp;D 월마감 가이드입니다.">
   <style>
     :root { color-scheme: light; color: #142339; background: #f2f6fa; font: 1rem/1.65 system-ui, sans-serif; }
     * { box-sizing: border-box; }
@@ -21,7 +23,6 @@
     .intro { color: #43566e; margin-bottom: 1.3rem; }
     .panel { background: #fff; border: 1px solid #cbd8e5; border-radius: .75rem; padding: clamp(1rem, 4vw, 1.55rem); margin-block: 1rem; }
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-block: .9rem; }
-    button { border: 1px solid #064f86; border-radius: .4rem; padding: .5rem .8rem; background: #064f86; color: #fff; font: inherit; cursor: pointer; }
     [hidden] { display: none !important; }
     :focus-visible { outline: 3px solid #0068ab; outline-offset: 3px; }
     pre { background: #edf4fa; border-radius: .5rem; margin: 0; overflow: auto; padding: .75rem; }
@@ -38,6 +39,11 @@
   <main>
     <h1>R&amp;D 인건비 월마감 가이드</h1>
     <p class="intro">가명 CSV로 월별 참여율과 인건비 합계를 검산해 보세요. 과제가 겹친 달의 100% 초과 경고를 찾고, 시작월이 비어 있는 행과 정산표의 합계를 확인하는 예제입니다.</p>
+    <nav class="actions" aria-label="실습 바로 가기">
+      <a href="#preview-title">참여율 110% 초과 실습</a>
+      <a href="#compare-payments">계획·실제 차액 검산</a>
+      <a href="#sample-title">여러 달 정산 실습</a>
+    </nav>
 
     <section class="panel" aria-labelledby="preview-title">
       <h2 id="preview-title">월마감 CSV 검산 실습서 무료 미리보기</h2>
@@ -80,13 +86,14 @@
           <tfoot><tr><th scope="row">합계</th><td class="amount">510</td><td class="amount">545</td><td class="amount">+35</td><td>차액 1건</td></tr></tfoot>
         </table>
       </div>
+      <p>인건비 전용 열 구조를 사용하지 않는 파일은 <a href="../csv-reconcile/">일반 CSV 두 파일 대조 도구(영문)</a>에서 키와 금액 열을 선택해 비교할 수 있습니다.</p>
     </section>
 
     <section class="panel" aria-labelledby="sample-title">
       <h2 id="sample-title">1. 가명 CSV 받기</h2>
       <p>월 기준액은 만 원 단위입니다. 해솔과 단비에게 시작월을 지정하고, 여울의 시작월은 비워 두었습니다. 참여 개월 수에는 시작월이 포함됩니다.</p>
       <div class="actions">
-        <button type="button" id="download-sample" hidden>여러 달 정산 예제</button>
+        <a href="../assets/rd-month-close-multi-month-sample.csv" download>여러 달 정산 예제</a>
         <a href="../rd-personnel-participation-calculator/index.html#input-title">계산기에서 CSV 가져오기</a>
       </div>
       <pre id="sample-csv" tabindex="0" aria-label="가명 CSV 내용">참여자,과제,월 기준액(만 원),참여율(%),참여 개월 수,시작월
@@ -131,20 +138,5 @@
       <p><a href="../rd-personnel-participation-calculator/index.html#input-title">R&amp;D 인건비 참여율 계산기로 돌아가기</a></p>
     </section>
   </main>
-  <script>
-    const sampleButton = document.querySelector('#download-sample');
-    sampleButton.addEventListener('click', () => {
-      const data = document.querySelector('#sample-csv').textContent.replaceAll('\n', '\r\n') + '\r\n';
-      const url = URL.createObjectURL(new Blob(['\uFEFF', data], { type: 'text/csv;charset=utf-8' }));
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'rd-month-close-sample.csv';
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
-    sampleButton.hidden = false;
-  </script>
 </body>
 </html>

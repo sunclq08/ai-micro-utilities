@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compare CSV Files Offline | CSV Reconciler Free</title>
+  <meta name="description" content="Compare two CSV files by record key. Review missing rows, duplicates, and amount differences without uploading your files.">
+  <meta name="tool-category" content="개발·데이터">
+  <meta name="hub-description" content="CSV 검산과 두 파일 대조를 위한 영문 도구입니다. 금액 차이, 누락 행, 중복 키를 파일 업로드 없이 확인하세요.">
+  <style>
+    :root {
+      color-scheme:light;
+      font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+      color:#112831;background:#eef4f3;
+      --ink:#102f35;--muted:#435f64;--line:#cbdad8;--teal:#00675b;--pale:#e1f4ed;
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;line-height:1.55}
+    button,input,select{font:inherit}
+    button,a,input,select,summary{touch-action:manipulation}
+    .wrap{width:min(100% - 2rem,74rem);margin-inline:auto}
+    h1,h2,h3,p{margin:0}
+    .brand-bar{background:#102f35;color:#fff}
+    .brand-inner{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:3.6rem}
+    .brand{font-weight:750;font-size:1rem;letter-spacing:-.025em}
+    .edition{font-size:.78rem;color:#bdede1}
+    .intro{padding:clamp(2rem,5vw,3.75rem) 0 clamp(1.65rem,4vw,2.6rem)}
+    h1{max-width:17ch;font-size:clamp(2.3rem,6.2vw,4.5rem);line-height:1;letter-spacing:-.065em;color:var(--ink)}
+    .lead{max-width:66ch;color:var(--muted);font-size:clamp(1rem,2vw,1.12rem);margin-top:.85rem}
+    .columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:1.05rem;align-items:start}
+    .panel{min-width:0;background:#fff;border:1px solid var(--line);border-radius:.9rem;padding:clamp(1rem,3vw,1.55rem);box-shadow:0 .3rem 1.2rem #173c3d08}
+    h2{font-size:1.25rem;letter-spacing:-.033em;line-height:1.25}
+    h3{font-size:1rem;letter-spacing:-.015em}
+    .subtle,.small{color:var(--muted)}
+    .subtle{margin-top:.42rem}
+    .small{font-size:.85rem}
+    .control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;margin-top:1rem}
+    .span{grid-column:1/-1}
+    .field{display:grid;min-width:0;gap:.3rem}
+    .field-label,legend{font-size:.88rem;font-weight:700}
+    select,input[type=text]{width:100%;min-width:0;padding:.6rem .65rem;border:1px solid #92aaa8;border-radius:.45rem;color:var(--ink);background:white}
+    input:disabled,select:disabled{background:#edf3f2;color:#4e6566}
+    .file-grid{display:grid;gap:.7rem;margin-top:1rem}
+    .upload{padding:.75rem;border:1px dashed #a2bdb8;border-radius:.65rem;background:#f7fbfa}
+    .file-picker{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .65rem;min-width:0}
+    .file-input{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+    .file-button{display:inline-block;font-size:.85rem;font-weight:650;border:1px solid #9eb7b2;border-radius:.4rem;background:white;color:var(--ink);padding:.4rem .6rem;cursor:pointer}
+    .file-input:focus-visible+.file-button{outline:3px solid #16836e;outline-offset:3px}
+    .selected-file{overflow-wrap:anywhere;display:block}
+    fieldset{min-width:0;margin:0;padding:0;border:0}
+    .check{display:flex;gap:.52rem;align-items:flex-start;font-size:.88rem}
+    .check input{margin-top:.3em;accent-color:var(--teal)}
+    .actions{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
+    button{border:1px solid #9bb3ae;border-radius:.48rem;cursor:pointer;background:white;color:var(--ink);font-weight:680;padding:.56rem .83rem;font-size:.89rem;line-height:1.35}
+    button.primary{border-color:var(--teal);background:var(--teal);color:white}
+    button.primary:hover:not(:disabled){background:#005448}
+    button:not(.primary):hover:not(:disabled){background:var(--pale)}
+    button:disabled{opacity:.56;cursor:default}
+    :focus-visible{outline:3px solid #16836e;outline-offset:3px}
+    .notice{margin-top:.75rem;color:var(--muted);font-size:.89rem}
+    .notice:empty{display:none}
+    .notice[data-error=true]{color:#9b301f}
+    .rule-files{margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem}
+    .mode{margin-top:1rem}
+    .mode-options{display:flex;gap:.7rem;flex-wrap:wrap}
+    .results.full{margin-top:1.1rem;padding-bottom:1.15rem}
+    .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:.95rem 0}
+    .summary>div{background:#edf8f3;border:1px solid #d4e7df;padding:.55rem .75rem;border-radius:.5rem}
+    dt{font-size:.79rem;color:var(--muted);font-weight:620}
+    dd{margin:0;font-variant-numeric:tabular-nums;font-size:1.48rem;line-height:1.2;letter-spacing:-.035em;font-weight:750}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:.5rem;margin-top:.6rem}
+    table{border-collapse:collapse;width:100%;font-size:.84rem;table-layout:fixed;text-align:left}
+    .exception-table{min-width:58rem}
+    .cell-label{display:none}
+    .file-table{min-width:33rem}
+    th,td{padding:.55rem .65rem;vertical-align:top;overflow-wrap:anywhere}
+    th{background:#eff6f5;color:var(--ink);font-size:.8rem}
+    td{border-top:1px solid #e1ecea;white-space:pre-wrap}
+    tr:nth-child(even) td{background:#fafcfb}
+    td[data-number]{font-variant-numeric:tabular-nums}
+    .issue-type{font-weight:690;color:#754619}
+    .pager{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:.75rem}
+    .how-to{margin-top:1.1rem}
+    .how-to ol{padding-inline-start:1.45rem}
+    .how-to li+li{margin-top:.35rem}
+    details{margin-top:1.1rem;padding-bottom:.1rem;color:var(--muted)}
+    details p+ p{margin-top:.45rem}
+    summary{color:var(--ink);cursor:pointer;font-weight:700;margin-bottom:.55rem}
+    footer.local-note{margin:1.1rem 0 2.5rem;color:var(--muted);font-size:.84rem}
+    body>header:not(.brand-bar),body>footer:not(.local-note){padding:.7rem 1rem;background:white}
+    body>header a,body>footer a{color:var(--teal)}
+    @media(max-width:64rem){
+      #exception-wrap{border:0;overflow:visible}
+      .exception-table{display:block;min-width:0}
+      .exception-table colgroup{display:none}
+      .exception-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+      .exception-table tbody{display:grid;gap:.65rem}
+      .exception-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:white;border:1px solid var(--line);border-radius:.5rem}
+      .exception-table tbody td{display:block;border:0;padding:.42rem .58rem}
+      .exception-table tr:nth-child(even) td{background:transparent}
+      .exception-table td:last-child{grid-column:1/-1;border-top:1px solid #e1ecea}
+      .cell-label{display:block;color:var(--muted);font-size:.78rem;font-weight:680;margin-bottom:.1rem}
+    }
+    @media(max-width:44rem){.columns{grid-template-columns:minmax(0,1fr)}}
+    @media(max-width:26rem){.control-grid{grid-template-columns:minmax(0,1fr)}.summary>div{padding:.4rem}.summary dd{font-size:1.25rem}}
+  </style>
+</head>
+<body>
+  <header class="brand-bar"><div class="wrap brand-inner"><span class="brand">CSV Reconciler</span><span class="edition">Free edition</span></div></header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Reconcile CSV exports</h1>
+      <p class="lead">Compare two CSV files by record key. Review missing rows, duplicates, and amount differences without uploading your files.</p>
+    </div>
+    <form id="workspace" class="columns">
+      <section class="panel" aria-labelledby="files-title">
+        <h2 id="files-title">Source files</h2>
+        <p class="subtle">Use UTF-8 comma-separated files with a header row. Files may be up to 2 MiB each.</p>
+        <div class="file-grid">
+          <div class="field upload">
+            <span class="field-label" id="reference-file-label">Reference CSV</span>
+            <div class="file-picker">
+              <input class="file-input" id="reference-file" type="file" accept=".csv,text/csv" aria-labelledby="reference-file-label" aria-describedby="reference-file-state">
+              <label class="file-button" for="reference-file">Choose CSV</label>
+              <span class="small selected-file" id="reference-file-state">No file selected</span>
+            </div>
+          </div>
+          <div class="field upload">
+            <span class="field-label" id="actual-file-label">Actual CSV</span>
+            <div class="file-picker">
+              <input class="file-input" id="actual-file" type="file" accept=".csv,text/csv" aria-labelledby="actual-file-label" aria-describedby="actual-file-state">
+              <label class="file-button" for="actual-file">Choose CSV</label>
+              <span class="small selected-file" id="actual-file-state">No file selected</span>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" id="demo">Load sample data</button>
+          <button type="button" id="clear-files" disabled>Clear files</button>
+        </div>
+        <p id="files-note" class="notice" role="status"></p>
+      </section>
+      <section class="panel" aria-labelledby="rules-title">
+        <h2 id="rules-title">Match and comparison rules</h2>
+        <p class="subtle" id="columns-help">Choose the column that identifies each record in both files.</p>
+        <fieldset class="control-grid" id="rule-fields" disabled aria-describedby="columns-help">
+          <div class="field">
+            <label class="field-label" for="firstKey">Primary key column</label>
+            <select id="firstKey"></select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="secondKey">Second key column</label>
+            <select id="secondKey"></select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="amount">Amount column</label>
+            <select id="amount"></select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="tolerance">Amount tolerance</label>
+            <input id="tolerance" type="text" inputmode="decimal" autocomplete="off" maxlength="32" disabled>
+          </div>
+          <label class="check span" for="compareText"><input id="compareText" type="checkbox" checked> Compare other shared columns as text</label>
+        </fieldset>
+        <div class="actions"><button type="submit" class="primary" id="run" disabled>Compare files</button></div>
+        <p class="notice" id="run-note" role="status"></p>
+      </section>
+    </form>
+    <section class="panel results full" id="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title" tabindex="-1">Reconciliation results</h2>
+      <dl class="summary">
+        <div><dt>File pairs compared</dt><dd id="compared">0</dd></div>
+        <div><dt>Record keys checked</dt><dd id="keys">0</dd></div>
+        <div><dt>Exceptions</dt><dd id="exception-count">0</dd></div>
+      </dl>
+      <p class="small" id="unique-matches"></p>
+      <div class="actions" id="result-actions" hidden></div>
+      <p id="empty" class="notice">No exceptions were found for the selected rules.</p>
+      <div class="table-wrap" id="exception-wrap" role="region" aria-label="Exceptions" tabindex="0">
+        <table class="exception-table" role="table" aria-label="Exception details">
+          <colgroup><col style="width:12%"><col style="width:12%"><col style="width:15%"><col style="width:10%"><col style="width:12%"><col style="width:12%"><col style="width:9%"><col style="width:18%"></colgroup>
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">File pair</th><th role="columnheader" scope="col">Record key</th><th role="columnheader" scope="col">Issue</th><th role="columnheader" scope="col">Column</th><th role="columnheader" scope="col">Reference</th><th role="columnheader" scope="col">Actual</th><th role="columnheader" scope="col">Difference</th><th role="columnheader" scope="col">Details</th></tr></thead>
+          <tbody id="exception-rows" role="rowgroup"></tbody>
+        </table>
+      </div>
+      <div class="pager" id="pager" hidden>
+        <button type="button" id="previous">Previous</button><span id="page-status" aria-live="polite"></span><button type="button" id="next">Next</button>
+      </div>
+    </section>
+    <section class="panel how-to" aria-labelledby="how-to-title">
+      <h2 id="how-to-title">How to compare two CSV files</h2>
+      <ol>
+        <li>Choose your expected records as the reference and the latest export as the actual file. Or select <strong>Load sample data</strong> to try the tool.</li>
+        <li>Select a shared ID column. Use a second key if a record repeats across periods or projects. For numeric differences, select an amount column and set the tolerance you accept.</li>
+        <li>Select the comparison button and review the exceptions. For example, an actual amount of 125.75 against a reference of 120.50 gives a difference of +5.25.</li>
+      </ol>
+      <p>Missing records appear on the side where they are needed. Duplicate keys need review before the tool can compare their values.</p>
+    </section>
+    <details>
+      <summary>File format and matching</summary>
+      <p>Header names match without regard to case or surrounding spaces. Keys are compared as case-sensitive text after trimming spaces. Leading zeros are preserved when matching. Choose a second key when one column alone is not unique.</p>
+      <p>For an amount column, use a decimal point and up to six decimal places. Difference equals actual minus reference. A difference equal to the tolerance is accepted. Missing and duplicate keys are reported before amounts are compared.</p>
+    </details>
+    <footer class="local-note">All CSV processing happens on this device.</footer>
+  </main>
+  <script>
+// Shared by the R&D calculator and both editions of the offline reconciler.
+const CsvRecords = (() => {
+  function parse(text, { language = 'en', keepEmptyRows = false } = {}) {
+    const records = [];
+    let line = 1;
+    let recordLine = line;
+    let cells = [];
+    let value = '';
+    let state = 'start';
+    let quotedField = false;
+
+    function finishRecord() {
+      cells.push(value);
+      if (cells.some((cell) => cell.trim()) || (keepEmptyRows && (cells.length > 1 || quotedField))) {
+        records.push({ line: recordLine, cells });
+      }
+      cells = [];
+      value = '';
+      state = 'start';
+      quotedField = false;
+    }
+
+    for (let index = 0; index < text.length; index++) {
+      const character = text[index];
+      const newline = character === '\n' || character === '\r';
+      if (newline && character === '\r' && text[index + 1] === '\n') index++;
+      if (state === 'quoted') {
+        if (character === '"') {
+          if (text[index + 1] === '"') {
+            value += '"';
+            index++;
+          } else state = 'closed';
+        } else value += newline ? '\n' : character;
+      } else if (newline) {
+        finishRecord();
+        recordLine = line + 1;
+      } else if (character === ',') {
+        cells.push(value);
+        value = '';
+        state = 'start';
+      } else if (character === '"' && state === 'start') {
+        state = 'quoted';
+        quotedField = true;
+      } else if (character === '"' || state === 'closed') {
+        throw new Error(language === 'ko'
+          ? `CSV ${line}행의 따옴표를 확인하세요.`
+          : `Unexpected quote or text after a closing quote at line ${line}.`);
+      } else {
+        value += character;
+        state = 'plain';
+      }
+      if (newline) line++;
+    }
+    if (state === 'quoted') {
+      throw new Error(language === 'ko'
+        ? `CSV ${recordLine}행에 닫는 따옴표가 없습니다.`
+        : `Unclosed quoted field in the record starting on line ${recordLine}.`);
+    }
+    finishRecord();
+    return records;
+  }
+
+  function keyFor(values) {
+    return JSON.stringify(values);
+  }
+
+  function* pairs(reference, actual) {
+    for (const key of new Set([...reference.keys(), ...actual.keys()])) {
+      yield [key, reference.get(key), actual.get(key)];
+    }
+  }
+
+  return { parse, keyFor, pairs };
+})();
+
+const Reconcile = (() => {
+  const scale = 1_000_000n;
+  const defaultRule = {
+    version: 1, firstKey: '', secondKey: '', amount: '', tolerance: '0.00', compareText: true
+  };
+
+  const labels = {
+    'missing-actual': 'Missing from actual',
+    'missing-reference': 'Missing from reference',
+    'duplicate-actual': 'Duplicate actual key',
+    'duplicate-reference': 'Duplicate reference key',
+    'blank-key': 'Blank key field',
+    'invalid-row': 'Invalid field count',
+    'amount-difference': 'Amount above tolerance',
+    'invalid-amount': 'Invalid amount',
+    'text-difference': 'Changed text',
+    'schema-difference': 'Different headers',
+    'missing-rule-column': 'Rule column unavailable',
+    'invalid-file': 'File error',
+    'missing-file': 'Missing file',
+    'duplicate-file': 'Duplicate filename'
+  };
+
+  function normalizeHeader(value) {
+    return value.trim().normalize('NFC').toLowerCase();
+  }
+
+  function issue(code, details, fields = {}) {
+    return { code, label: labels[code], key: '', column: '', reference: '', actual: '', difference: '', details, ...fields };
+  }
+
+  function decimal(text) {
+    const value = String(text).trim();
+    if (!/^[+-]?(?:\d{1,24}(?:\.\d{1,6})?|\.\d{1,6})$/.test(value)) return undefined;
+    const [whole, fraction = ''] = value.replace(/^[+-]/, '').split('.');
+    const units = BigInt(whole || '0') * scale + BigInt(fraction.padEnd(6, '0'));
+    return value.startsWith('-') ? -units : units;
+  }
+
+  function formatDecimal(units) {
+    const negative = units < 0n;
+    const absolute = negative ? -units : units;
+    const whole = String(absolute / scale);
+    const fraction = String(absolute % scale).padStart(6, '0').replace(/0+$/, '');
+    return (negative ? '-' : '') + whole + (fraction ? '.' + fraction : '');
+  }
+
+  function validateRule(value) {
+    if (!value || value.version !== 1 || typeof value.compareText !== 'boolean') {
+      throw new Error('Choose a version 1 CSV Reconciler rule file.');
+    }
+    const rule = { version: 1, compareText: value.compareText };
+    for (const field of ['firstKey', 'secondKey', 'amount']) {
+      if (typeof value[field] !== 'string' || value[field].length > 200) throw new Error('Invalid rule column name.');
+      rule[field] = normalizeHeader(value[field]);
+    }
+    if (!rule.firstKey) throw new Error('Choose a primary key column.');
+    const selected = [rule.firstKey, rule.secondKey, rule.amount].filter(Boolean);
+    if (new Set(selected).size !== selected.length) throw new Error('Use distinct columns for the keys and amount.');
+    if (typeof value.tolerance !== 'string') throw new Error('Enter a non-negative tolerance with up to six decimal places.');
+    const tolerance = decimal(value.tolerance);
+    if (tolerance === undefined || tolerance < 0n) throw new Error('Enter a non-negative tolerance with up to six decimal places.');
+    rule.tolerance = formatDecimal(tolerance);
+    return rule;
+  }
+
+  async function readTable(file) {
+    if (file.size > 2 * 1024 * 1024) throw new Error('CSV files may be at most 2 MiB each.');
+    const bytes = await file.arrayBuffer();
+    let text;
+    try {
+      text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch {
+      throw new Error('Save this file as UTF-8 CSV.');
+    }
+    if (text.includes('\0')) throw new Error('Unexpected NUL character. Save this file as UTF-8 CSV.');
+    const [header, ...records] = CsvRecords.parse(text, { keepEmptyRows: true });
+    if (!header) throw new Error('The file needs a header row.');
+    if (records.length > 50_000) throw new Error('The CSV exceeds 50,000 data rows.');
+    if (header.cells.length > 256) throw new Error('The CSV exceeds 256 columns.');
+    const columns = new Map();
+    for (const [index, raw] of header.cells.entries()) {
+      const label = raw.trim();
+      const id = normalizeHeader(label);
+      if (!id || label.length > 200) throw new Error('Each header needs a name of 1 to 200 characters.');
+      if (columns.has(id)) throw new Error(`Header "${label}" appears more than once.`);
+      columns.set(id, { id, label, index });
+    }
+    return { columns, records };
+  }
+
+  function sharedColumns(reference, actual) {
+    return [...reference.columns.values()].filter(({ id }) => actual.columns.has(id));
+  }
+
+  function displayKey(values) {
+    return values.length === 1 ? values[0] : JSON.stringify(values);
+  }
+
+  function indexRecords(table, keys, side, exceptions) {
+    const index = new Map();
+    for (const row of table.records) {
+      if (row.cells.length !== table.columns.size) {
+        exceptions.push(issue('invalid-row', `${side} line ${row.line}: expected ${table.columns.size} fields, found ${row.cells.length}.`));
+        continue;
+      }
+      const values = keys.map(({ index }) => row.cells[index].trim());
+      if (values.includes('')) {
+        exceptions.push(issue('blank-key', `${side} line ${row.line}: every match key must have a value.`, {
+          key: displayKey(values),
+          column: keys.filter((_, index) => !values[index]).map(({ label }) => label).join(', ')
+        }));
+        continue;
+      }
+      const key = CsvRecords.keyFor(values);
+      if (!index.has(key)) index.set(key, []);
+      index.get(key).push(row);
+    }
+    return index;
+  }
+
+  function compareAmount(left, right, leftColumn, rightColumn, tolerance, key, exceptions) {
+    const reference = left.cells[leftColumn.index].trim();
+    const actual = right.cells[rightColumn.index].trim();
+    const base = decimal(reference);
+    const observed = decimal(actual);
+    const fields = { key, column: leftColumn.label, reference, actual };
+    if (base === undefined || observed === undefined) {
+      const lines = [];
+      if (base === undefined) lines.push(`reference line ${left.line}`);
+      if (observed === undefined) lines.push(`actual line ${right.line}`);
+      exceptions.push(issue('invalid-amount', `Expected a decimal number in ${lines.join(' and ')}.`, fields));
+      return;
+    }
+    const delta = observed - base;
+    if (delta > tolerance || delta < -tolerance) {
+      exceptions.push(issue('amount-difference', `Allowed absolute difference: ${formatDecimal(tolerance)}.`, {
+        ...fields, difference: formatDecimal(delta)
+      }));
+    }
+  }
+
+  function compare(reference, actual, rule) {
+    const exceptions = [];
+    const keys = [rule.firstKey, rule.secondKey].filter(Boolean);
+    const ruleColumns = [...keys, rule.amount].filter(Boolean);
+    for (const column of ruleColumns) {
+      const missing = [];
+      if (!reference.columns.has(column)) missing.push('reference');
+      if (!actual.columns.has(column)) missing.push('actual');
+      if (missing.length) exceptions.push(issue('missing-rule-column', `Column is absent from ${missing.join(' and ')}.`, { column }));
+    }
+    if (exceptions.length) return { keysChecked: 0, matched: 0, exceptions, compared: false };
+
+    const referenceOnly = [...reference.columns.values()].filter(({ id }) => !actual.columns.has(id)).map(({ label }) => label);
+    const actualOnly = [...actual.columns.values()].filter(({ id }) => !reference.columns.has(id)).map(({ label }) => label);
+    if (referenceOnly.length || actualOnly.length) {
+      exceptions.push(issue('schema-difference', 'These headers exist on only one side.', {
+        reference: referenceOnly.join(', '), actual: actualOnly.join(', ')
+      }));
+    }
+    const left = indexRecords(reference, keys.map(id => reference.columns.get(id)), 'Reference', exceptions);
+    const right = indexRecords(actual, keys.map(id => actual.columns.get(id)), 'Actual', exceptions);
+    const ignored = new Set(ruleColumns);
+    const textColumns = rule.compareText ? sharedColumns(reference, actual).filter(({ id }) => !ignored.has(id)) : [];
+    const tolerance = decimal(rule.tolerance);
+    let matched = 0;
+    let keysChecked = 0;
+    for (const [encoded, referenceRows, actualRows] of CsvRecords.pairs(left, right)) {
+      const key = displayKey(JSON.parse(encoded));
+      keysChecked++;
+      if (!referenceRows) exceptions.push(issue('missing-reference', 'The key exists only in the actual file.', { key }));
+      if (!actualRows) exceptions.push(issue('missing-actual', 'The key exists only in the reference file.', { key }));
+      if (referenceRows?.length > 1) {
+        exceptions.push(issue('duplicate-reference', `Reference lines: ${referenceRows.map(row => row.line).join(', ')}.`, { key }));
+      }
+      if (actualRows?.length > 1) {
+        exceptions.push(issue('duplicate-actual', `Actual lines: ${actualRows.map(row => row.line).join(', ')}.`, { key }));
+      }
+      if (referenceRows?.length !== 1 || actualRows?.length !== 1) continue;
+      const [first] = referenceRows;
+      const [second] = actualRows;
+      matched++;
+      if (rule.amount) {
+        compareAmount(first, second, reference.columns.get(rule.amount), actual.columns.get(rule.amount), tolerance, key, exceptions);
+      }
+      for (const column of textColumns) {
+        const planned = first.cells[column.index];
+        const observed = second.cells[actual.columns.get(column.id).index];
+        if (planned !== observed) {
+          exceptions.push(issue('text-difference', `Reference line ${first.line}, actual line ${second.line}.`, {
+            key, column: column.label, reference: planned, actual: observed
+          }));
+        }
+      }
+    }
+    return { keysChecked, matched, exceptions, compared: true };
+  }
+
+  return { defaultRule, issue, readTable, compare, sharedColumns, validateRule };
+})();
+
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const pro = typeof ReconcilePro === 'undefined' ? null : ReconcilePro;
+  const sides = ['reference', 'actual'];
+  const fields = ['firstKey', 'secondKey', 'amount', 'tolerance', 'compareText'];
+  const exceptionHeaders = Array.from(document.querySelectorAll('.exception-table th'), header => header.textContent);
+  const pageSize = 40;
+  const state = {
+    mode: 'single', files: { reference: [], actual: [] }, work: [], columns: new Map(),
+    rule: { ...Reconcile.defaultRule }, restoredRule: false, sample: false, loading: false, running: false,
+    readVersion: 0, reportVersion: 0, report: null, page: 0
+  };
+
+  function announce(id, message, error = false) {
+    const element = byId(id);
+    element.textContent = message;
+    element.dataset.error = String(error);
+  }
+
+  function syncControls() {
+    const hasWork = state.work.length > 0;
+    const hasTables = state.work.some(job => job.reference && job.actual);
+    const hasReadErrors = state.work.some(job => job.issues.length);
+    byId('rule-fields').disabled = state.loading || !state.columns.size;
+    byId('run').disabled = state.loading || state.running || !hasWork
+      || (hasTables && !state.columns.size && !state.restoredRule && !hasReadErrors && state.mode === 'single');
+    byId('tolerance').disabled = !state.rule.amount;
+    byId('run').textContent = state.mode === 'batch' ? 'Run batch reconciliation' : 'Compare files';
+    byId('columns-help').textContent = state.mode === 'batch'
+      ? 'One rule applies to all pairs. A pair missing a rule column is reported separately.'
+      : 'Choose the column that identifies each record in both files.';
+  }
+
+  function clearReport() {
+    state.reportVersion++;
+    state.running = false;
+    state.report = null;
+    state.page = 0;
+    byId('results').hidden = true;
+    byId('exception-rows').replaceChildren();
+    announce('run-note', '');
+  }
+
+  function showFiles() {
+    byId('clear-files').disabled = !sides.some(side => state.files[side].length);
+    for (const side of sides) {
+      const names = state.files[side].map(file => file.name);
+      byId(side + '-file-state').textContent = names.length
+        ? names.slice(0, 3).join(', ') + (names.length > 3 ? ' and ' + (names.length - 3) + ' more' : '')
+        : 'No file selected';
+    }
+  }
+
+  function fillRuleControls() {
+    const first = state.columns.keys().next().value ?? '';
+    if (!state.restoredRule && state.columns.size) {
+      if (!state.columns.has(state.rule.firstKey)) state.rule.firstKey = first;
+      for (const field of ['secondKey', 'amount']) {
+        if (!state.columns.has(state.rule[field])) state.rule[field] = '';
+      }
+    }
+    for (const [field, empty] of [['firstKey', 'Choose a column'], ['secondKey', 'None'], ['amount', 'Compare as text']]) {
+      const select = byId(field);
+      const selected = state.rule[field];
+      select.replaceChildren(new Option(empty, ''));
+      for (const [id, label] of state.columns) select.add(new Option(label, id));
+      if (selected && !state.columns.has(selected)) select.add(new Option(selected + ' (unavailable in these files)', selected));
+      select.value = selected;
+    }
+    byId('tolerance').value = state.rule.tolerance;
+    byId('compareText').checked = state.rule.compareText;
+    syncControls();
+  }
+
+  async function loadWorkItem(job) {
+    if (job.issues.length) return { ...job, reference: null, actual: null };
+    const issues = [];
+    const read = async (file, side) => {
+      try {
+        return await Reconcile.readTable(file);
+      } catch (error) {
+        issues.push(Reconcile.issue('invalid-file', side + ' file ' + file.name + ' — ' + error.message));
+        return null;
+      }
+    };
+    const [reference, actual] = await Promise.all([
+      read(job.referenceFile, 'Reference'), read(job.actualFile, 'Actual')
+    ]);
+    return { ...job, reference, actual, issues };
+  }
+
+  async function refreshFiles() {
+    const version = ++state.readVersion;
+    clearReport();
+    state.work = [];
+    state.columns.clear();
+    state.loading = true;
+    syncControls();
+    showFiles();
+    announce('files-note', 'Reading the selected files…');
+    try {
+      const [referenceFile] = state.files.reference;
+      const [actualFile] = state.files.actual;
+      const jobs = state.mode === 'batch' ? pro.pairFiles(state.files)
+        : referenceFile && actualFile ? [{ name: 'Selected files', referenceFile, actualFile, issues: [] }] : [];
+      const loaded = [];
+      for (const job of jobs) {
+        loaded.push(await loadWorkItem(job));
+        if (version !== state.readVersion) return;
+      }
+      state.work = loaded;
+      for (const { reference, actual } of loaded) {
+        if (!reference || !actual) continue;
+        for (const { id, label } of Reconcile.sharedColumns(reference, actual)) {
+          if (!state.columns.has(id)) state.columns.set(id, label);
+        }
+      }
+      const failed = loaded.filter(job => job.issues.length).length;
+      if (!jobs.length) {
+        announce('files-note', state.mode === 'batch' ? 'Select CSV files from at least one side.' : 'Select one file on each side.');
+      } else if (failed) {
+        announce('files-note', failed + (failed === 1 ? ' file group needs attention. ' : ' file groups need attention. ') + 'Run the check to see details.');
+      } else if (!state.columns.size) {
+        announce('files-note', 'No shared headers were found. Check the column names in the selected files.', true);
+      } else {
+        announce('files-note', loaded.length === 1 ? 'One file pair is ready.' : loaded.length + ' file pairs are ready.');
+      }
+    } catch (error) {
+      if (version === state.readVersion) announce('files-note', error.message, true);
+    } finally {
+      if (version === state.readVersion) {
+        state.loading = false;
+        fillRuleControls();
+      }
+    }
+  }
+
+  function applyRule(rule) {
+    state.rule = { ...rule };
+    state.restoredRule = true;
+    clearReport();
+    fillRuleControls();
+  }
+
+  function clearFiles() {
+    state.sample = false;
+    for (const side of sides) {
+      const input = byId(side + '-file');
+      input.value = '';
+      input.multiple = state.mode === 'batch';
+      state.files[side] = [];
+    }
+    refreshFiles();
+  }
+
+  function setMode(mode) {
+    if (mode === state.mode) return;
+    state.mode = mode;
+    clearFiles();
+  }
+
+  function appendRow(body, values, issueRow) {
+    const row = body.insertRow();
+    if (issueRow) {
+      row.dataset.issue = issueRow.code;
+      row.setAttribute('role', 'row');
+    }
+    for (const [index, value] of values.entries()) {
+      const cell = row.insertCell();
+      const text = String(value);
+      const display = text.length > 480 ? text.slice(0, 480) + '…' : text || '—';
+      if (issueRow) {
+        cell.setAttribute('role', 'cell');
+        const label = document.createElement('span');
+        label.className = 'cell-label';
+        label.setAttribute('aria-hidden', 'true');
+        label.textContent = exceptionHeaders[index];
+        const content = document.createElement('span');
+        content.textContent = display;
+        cell.append(label, content);
+      } else {
+        cell.textContent = display;
+      }
+      if (issueRow && index === 2) cell.className = 'issue-type';
+      if (issueRow && index === 6) cell.dataset.number = '';
+    }
+    return row;
+  }
+
+  function showExceptionPage() {
+    const rows = state.report.exceptions;
+    const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+    const body = byId('exception-rows');
+    body.replaceChildren();
+    for (const item of rows.slice(state.page * pageSize, (state.page + 1) * pageSize)) {
+      appendRow(body, [item.file, item.key, item.label, item.column, item.reference, item.actual, item.difference, item.details], item);
+    }
+    byId('pager').hidden = pageCount === 1;
+    byId('previous').disabled = state.page === 0;
+    byId('next').disabled = state.page + 1 >= pageCount;
+    byId('page-status').textContent = 'Page ' + (state.page + 1) + ' of ' + pageCount;
+    byId('empty').hidden = !!rows.length;
+    byId('empty').textContent = state.report.keysChecked
+      ? 'No exceptions were found for the selected rules.' : 'No data rows were available to compare.';
+    byId('exception-wrap').hidden = !rows.length;
+  }
+
+  function showResults() {
+    const { compared, keysChecked, matched, exceptions } = state.report;
+    byId('compared').textContent = compared.toLocaleString('en');
+    byId('keys').textContent = keysChecked.toLocaleString('en');
+    byId('exception-count').textContent = exceptions.length.toLocaleString('en');
+    byId('unique-matches').textContent = matched.toLocaleString('en') + ' unique keys matched on both sides.';
+    pro?.renderFileSummary(state, appendRow, byId);
+    byId('results').hidden = false;
+    showExceptionPage();
+  }
+
+  async function run(event) {
+    event.preventDefault();
+    if (byId('run').disabled) return;
+    clearReport();
+    const version = state.reportVersion;
+    state.running = true;
+    syncControls();
+    announce('run-note', 'Reconciling…');
+    try {
+      const ready = state.work.some(job => job.reference && job.actual);
+      const rule = ready && (state.columns.size || state.restoredRule) ? Reconcile.validateRule(state.rule) : null;
+      const report = { compared: 0, keysChecked: 0, matched: 0, exceptions: [], pairs: [] };
+      for (const job of state.work) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        if (version !== state.reportVersion) return;
+        const result = job.reference && job.actual
+          ? rule ? Reconcile.compare(job.reference, job.actual, rule)
+            : { exceptions: [Reconcile.issue('missing-rule-column', 'These files have no common column to match on.')] }
+          : { exceptions: job.issues };
+        report.compared += result.compared ? 1 : 0;
+        report.keysChecked += result.keysChecked ?? 0;
+        report.matched += result.matched ?? 0;
+        report.pairs.push({ ...job, compared: result.compared, count: result.exceptions.length });
+        for (const item of result.exceptions) report.exceptions.push({
+          ...item, file: job.name, referenceFile: job.referenceFile?.name ?? '', actualFile: job.actualFile?.name ?? ''
+        });
+      }
+      state.report = report;
+      showResults();
+      announce('run-note', 'Review complete. ' + report.exceptions.length.toLocaleString('en') + ' exceptions.');
+      if (document.activeElement === document.body || document.activeElement === byId('run')) {
+        byId('results-title').focus();
+      }
+    } catch (error) {
+      if (version === state.reportVersion) announce('run-note', error.message, true);
+    } finally {
+      if (version === state.reportVersion) {
+        state.running = false;
+        syncControls();
+      }
+    }
+  }
+
+  function sampleFiles() {
+    const make = (name, text) => new File([text], name, { type: 'text/csv' });
+    const reference = make('april.csv', 'record_id,amount,status\nF-001,75.20,open\nF-002,3600000,open\nF-003,88,open\nF-005,55,open\n');
+    const actual = make('april.csv', 'record_id,amount,status\nF-001,75.20,open\nF-002,3950000,open\nF-004,87,open\nF-005,55,open\nF-005,55,open\n');
+    return state.mode === 'batch' ? pro.demo(make, reference, actual) : { reference: [reference], actual: [actual] };
+  }
+
+  for (const side of sides) {
+    byId(side + '-file').addEventListener('change', event => {
+      if (state.sample) {
+        state.files = { reference: [], actual: [] };
+        state.sample = false;
+      }
+      state.files[side] = [...event.target.files];
+      refreshFiles();
+    });
+  }
+  for (const field of fields) {
+    byId(field).addEventListener('input', event => {
+      state.rule[field] = field === 'compareText' ? event.target.checked : event.target.value;
+      clearReport();
+      syncControls();
+    });
+  }
+  byId('demo').addEventListener('click', () => {
+    for (const side of sides) byId(side + '-file').value = '';
+    state.sample = true;
+    state.restoredRule = false;
+    state.rule = { ...Reconcile.defaultRule, firstKey: 'record_id', amount: 'amount' };
+    state.files = sampleFiles();
+    refreshFiles();
+  });
+  byId('clear-files').addEventListener('click', () => {
+    clearFiles();
+    byId('reference-file').focus();
+  });
+  byId('previous').addEventListener('click', () => { state.page--; showExceptionPage(); });
+  byId('next').addEventListener('click', () => { state.page++; showExceptionPage(); });
+  byId('workspace').addEventListener('submit', run);
+  pro?.connect({ byId, state, setMode, applyRule, announce });
+  fillRuleControls();
+})();
+  </script>
+</body>
+</html>

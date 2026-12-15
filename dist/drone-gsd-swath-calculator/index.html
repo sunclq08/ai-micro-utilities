@@ -4,8 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>항공·드론 촬영 GSD·촬영폭 계산기</title>
-    <meta name="description" content="지면 기준 고도와 카메라 제원을 사용해 수직 촬영의 지상표본거리와 촬영폭을 추정한다.">
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <meta name="description" content="센서 크기, 실제 초점거리, 촬영 고도와 이미지 픽셀을 입력해 항공·드론 사진의 가로·세로 GSD(cm/px)와 지상 촬영 범위(m)를 계산하세요.">
+    <style>
+        :root { color-scheme: light; font: 1rem/1.6 system-ui, sans-serif; color: #142339; background: #f2f6fa; }
+        * { box-sizing: border-box; }
+        body { margin: 0; }
+        a { color: #064f86; text-underline-offset: .2em; }
+        [hidden] { display: none !important; }
+        :focus-visible { outline: 3px solid #0068ab; outline-offset: 3px; }
+        body > header, body > footer { background: #102039; padding: .8rem max(1rem, calc((100% - 48rem) / 2)); }
+        body > header a, body > footer a { color: white; }
+        body > footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+        main { width: min(100% - 2rem, 48rem); margin: 1.5rem auto 3rem; }
+        h1 { margin: 0 0 .65rem; font-size: clamp(1.75rem, 5vw, 2.55rem); line-height: 1.23; }
+        h2 { margin: 0 0 .5rem; font-size: 1.2rem; }
+        p { margin: .5rem 0; }
+        .panel { margin-top: 1.15rem; padding: clamp(1rem, 4vw, 1.5rem); border: 1px solid #cbd8e5; border-radius: .75rem; background: white; }
+        .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1rem; }
+        label { display: block; font-weight: 650; }
+        input, button { color: inherit; font: inherit; min-height: 2.8rem; border: 1px solid #8b9eb6; border-radius: .45rem; padding: .45rem .65rem; background: white; }
+        input { display: block; width: 100%; margin-top: .2rem; }
+        input[aria-invalid] { border-color: #a42c20; }
+        button { cursor: pointer; }
+        button:disabled { cursor: default; opacity: .55; }
+        button[type=submit] { background: #064f86; color: white; border-color: #064f86; font-weight: 650; }
+        .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+        #calculationError { color: #a42c20; font-weight: 650; }
+        #result { white-space: pre-line; font-weight: 650; }
+        #result:not(:empty) { background: #edf4fa; padding: .75rem; margin-top: 1rem; border-radius: .45rem; }
+        details + details { margin-top: .65rem; }
+        summary { cursor: pointer; font-weight: 650; }
+        @media(max-width: 30rem) { .fields { grid-template-columns: minmax(0, 1fr); } }
+    </style>
 
 
 
@@ -13,11 +43,11 @@
 <script src="../assets/common.js" defer></script>
 <link rel="canonical" href="https://ai-micro-utilities.pages.dev/drone-gsd-swath-calculator/">
   <meta property="og:title" content="항공·드론 촬영 GSD·촬영폭 계산기">
-  <meta property="og:description" content="지면 기준 고도와 카메라 제원을 사용해 수직 촬영의 지상표본거리와 촬영폭을 추정한다.">
+  <meta property="og:description" content="센서 크기, 실제 초점거리, 촬영 고도와 이미지 픽셀을 입력해 항공·드론 사진의 가로·세로 GSD(cm/px)와 지상 촬영 범위(m)를 계산하세요.">
   <meta property="og:url" content="https://ai-micro-utilities.pages.dev/drone-gsd-swath-calculator/">
 <!-- factory:head:end -->
 </head>
-<body class="bg-gray-100 p-6">
+<body>
 <!-- factory:header:start -->
 <header class="border-b px-5 py-3"><nav aria-label="허브 탐색"><a href="../index.html" class="font-semibold underline underline-offset-4">웹 유틸리티 허브</a></nav></header>
 <!-- factory:header:end -->
@@ -25,73 +55,65 @@
 
 
 
-<div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-lg">
-    <h1 class="text-2xl font-bold mb-4">항공·드론 촬영 GSD·촬영폭 계산기</h1>
+<main>
+    <h1>항공·드론 촬영 GSD·촬영폭 계산기</h1>
+    <p data-tool-guide>픽셀 하나가 지상에서 차지하는 거리(GSD)와 사진 한 장에 담기는 가로·세로 범위를 계산합니다. 센서 크기와 실제 초점거리, 지면 기준 고도, 이미지 해상도를 입력하세요.</p>
 
-    <section data-tool-guide class="mb-6">
-        <h2>사용 순서</h2>
-        <p>1. 센서 폭과 높이, 초점거리, 촬영 고도, 픽셀 해상도를 입력합니다.</p>
-        <p>2. 계산 버튼을 클릭하여 결과를 확인합니다.</p>
-    </section>
-
-    <section data-tool-formula class="mb-6">
-        <h2>계산 공식</h2>
-        <p>촬영폭(m) = 지면 기준 고도(m) × 센서 폭(mm) ÷ 실제 초점거리(mm)</p>
-        <p>가로 GSD(cm/px) = 촬영폭(m) × 100 ÷ 이미지 가로 픽셀 수</p>
-        <p>세로 방향도 센서 높이와 이미지 세로 픽셀 수로 같은 방식으로 계산합니다. 평탄한 지면을 수직으로 내려다보는 한 장의 사진을 기준으로 합니다.</p>
-        <p><a class="underline" href="https://support.pix4d.com/hc/en-us/articles/202557469">PIX4D 계산 기준</a></p>
-    </section>
-
-    <form id="calculatorForm" class="mb-6" novalidate>
-        <div class="mb-4">
-            <label for="sensorWidth" class="block text-sm font-medium text-gray-700">센서 폭 (mm):</label>
-            <input type="number" id="sensorWidth" name="sensorWidth" step="any" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+    <form id="calculatorForm" class="panel" aria-labelledby="camera-title" novalidate>
+        <h2 id="camera-title">카메라와 촬영 조건</h2>
+        <div class="fields">
+        <div>
+            <label for="sensorWidth">센서 폭 (mm)</label>
+            <input type="number" id="sensorWidth" name="sensorWidth" inputmode="decimal" step="any" required>
         </div>
 
-        <div class="mb-4">
-            <label for="sensorHeight" class="block text-sm font-medium text-gray-700">센서 높이 (mm):</label>
-            <input type="number" id="sensorHeight" name="sensorHeight" step="any" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        <div>
+            <label for="sensorHeight">센서 높이 (mm)</label>
+            <input type="number" id="sensorHeight" name="sensorHeight" inputmode="decimal" step="any" required>
         </div>
 
-        <div class="mb-4">
-            <label for="focalLength" class="block text-sm font-medium text-gray-700">실제 초점거리 (mm):</label>
-            <input type="number" id="focalLength" name="focalLength" step="any" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        <div>
+            <label for="focalLength">실제 초점거리 (mm)</label>
+            <input type="number" id="focalLength" name="focalLength" inputmode="decimal" step="any" required>
         </div>
 
-        <div class="mb-4">
-            <label for="flightAltitude" class="block text-sm font-medium text-gray-700">지면 기준 촬영 고도 (m):</label>
-            <input type="number" id="flightAltitude" name="flightAltitude" step="any" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        <div>
+            <label for="flightAltitude">지면 기준 촬영 고도 (m)</label>
+            <input type="number" id="flightAltitude" name="flightAltitude" inputmode="decimal" step="any" required>
         </div>
 
-        <div class="mb-4">
-            <label for="imageWidth" class="block text-sm font-medium text-gray-700">이미지 가로 (px):</label>
-            <input type="number" id="imageWidth" name="imageWidth" min="1" step="1" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        <div>
+            <label for="imageWidth">이미지 가로 (px)</label>
+            <input type="number" id="imageWidth" name="imageWidth" inputmode="numeric" min="1" step="1" required>
         </div>
 
-        <div class="mb-4">
-            <label for="imageHeight" class="block text-sm font-medium text-gray-700">이미지 세로 (px):</label>
-            <input type="number" id="imageHeight" name="imageHeight" min="1" step="1" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        <div>
+            <label for="imageHeight">이미지 세로 (px)</label>
+            <input type="number" id="imageHeight" name="imageHeight" inputmode="numeric" min="1" step="1" required>
         </div>
 
-        <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">계산</button>
-    </form>
-
-    <p id="calculationError" class="my-4 text-red-800" role="alert" hidden></p>
-    <p id="result" class="my-4 whitespace-pre-line" role="status"></p>
-
-    <section data-tool-example class="mb-4">
-        <h2>예시 입력</h2>
-        <p>센서 13.2 × 8.8 mm, 실제 초점거리 8.8 mm, 고도 100 m, 이미지 6,000 × 4,000 px를 입력합니다. 가로·세로 GSD는 2.50 cm/px, 지상 촬영 범위는 150 × 100 m입니다.</p>
-        <button type="button" data-tool-example>예시 입력</button>
-    </section>
-
-    <section data-tool-copy class="mb-4">
-        <h2>결과 복사</h2>
+        </div>
+        <div class="actions">
+            <button type="submit">계산</button>
+            <button type="button" data-tool-example>예시로 계산</button>
+        </div>
+        <p id="calculationError" role="alert" hidden></p>
+        <p id="result" role="status"></p>
         <button type="button" data-tool-copy disabled>결과 복사</button>
         <p id="copyStatus" role="status"></p>
+    </form>
+
+    <section class="panel" data-tool-formula aria-labelledby="formula-title">
+        <h2 id="formula-title">GSD와 촬영 범위 계산 공식</h2>
+        <p>촬영폭(m) = 지면 기준 고도(m) × 센서 폭(mm) ÷ 실제 초점거리(mm)</p>
+        <p>가로 GSD(cm/px) = 촬영폭(m) × 100 ÷ 이미지 가로 픽셀 수</p>
+        <p>세로 방향은 센서 높이와 이미지 세로 픽셀 수로 같은 방식으로 계산합니다. 평탄한 지면을 수직으로 내려다보는 한 장의 사진을 기준으로 합니다.</p>
+        <p><strong>입력 예시</strong> 센서 13.2 × 8.8 mm, 초점거리 8.8 mm, 고도 48 m, 이미지 6,000 × 4,000 px일 때 GSD는 가로·세로 1.20 cm/px이고 촬영 범위는 72 × 48 m입니다.</p>
+        <p><a href="https://support.pix4d.com/hc/en-us/articles/202557469">PIX4D GSD 계산 기준</a></p>
     </section>
 
-    <section data-tool-faq class="mb-4">
+    <section class="panel" data-tool-faq aria-labelledby="faq-title">
+        <h2 id="faq-title">자주 묻는 질문</h2>
         <details>
             <summary>Q: 계산 공식이 어떻게 작동하는가요?</summary>
             <p>지면 기준 고도가 두 배가 되면 같은 장비에서 촬영폭과 GSD도 두 배가 됩니다.</p>
@@ -107,7 +129,7 @@
             <p>결과는 소수점 둘째 자리까지 표시합니다. 0.01보다 작은 양수는 지수 표기법으로 표시합니다.</p>
         </details>
     </section>
-</div>
+</main>
 
 <script>
 const form = document.getElementById('calculatorForm');
@@ -167,8 +189,7 @@ function calculateGSD(event) {
     result.textContent = [
         '가로 GSD ' + formatDistance(gsdX) + ' cm/px',
         '세로 GSD ' + formatDistance(gsdY) + ' cm/px',
-        '촬영폭 ' + formatDistance(footprintWidth) + ' m',
-        '촬영 길이 ' + formatDistance(footprintHeight) + ' m',
+        '촬영 범위 ' + formatDistance(footprintWidth) + ' × ' + formatDistance(footprintHeight) + ' m',
     ].join('\n');
     copyButton.disabled = false;
 }
@@ -177,10 +198,10 @@ function fillExampleValues() {
     form.elements.namedItem('sensorWidth').value = '13.2';
     form.elements.namedItem('sensorHeight').value = '8.8';
     form.elements.namedItem('focalLength').value = '8.8';
-    form.elements.namedItem('flightAltitude').value = '100';
+    form.elements.namedItem('flightAltitude').value = '48';
     form.elements.namedItem('imageWidth').value = '6000';
     form.elements.namedItem('imageHeight').value = '4000';
-    clearCalculation();
+    form.requestSubmit();
 }
 
 async function copyResult() {
