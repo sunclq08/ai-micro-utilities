@@ -13,6 +13,12 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
 BASE = os.environ.get('SITE_BASE_URL','https://ai-micro-utilities.pages.dev').rstrip('/') + '/'
+BLOG = 'https://sipixlab.blogspot.com/2026/12/'
+ARTICLES = {
+    'csv-ledger-reconciliation': BLOG + 'blog-post.html',
+    'duplicate-invoice-detector': BLOG + 'n8n-duplicate-invoice-check.html',
+    'payment-reconciliation': BLOG + 'n8n-payout-reconciliation.html',
+}
 CASES = [
     ('csv-ledger-reconciliation', ['plan','actual','ledger-review'],8,6),
     ('duplicate-invoice-detector', ['invoices','invoice-review'],11,8),
@@ -52,9 +58,18 @@ def verify(browser, origin, width):
     assert page.locator('[data-tool-card]:visible').count() >= 1
     page.locator('a[href="automation/"]').click()
     inspect('automation/')
+    assert page.locator('a.tutorial:visible').count() == 3
     for slug,files,total,flagged in CASES:
-        page.locator('a.card[href="'+slug+'/"]').click()
+        example = page.locator('a.practice[href="'+slug+'/"]')
+        card = page.locator('article.card').filter(has=example)
+        article = card.locator('h3 a.tutorial')
+        assert article.get_attribute('href') == ARTICLES[slug]
+        headline = article.inner_text()
+        example.click()
         inspect('automation/'+slug+'/')
+        detail_link = page.locator('.hint a.tutorial')
+        assert detail_link.get_attribute('href') == ARTICLES[slug]
+        assert detail_link.inner_text() == headline
         trial=page.locator('#trial')
         output=page.locator('output')
         initial,alt,expected={

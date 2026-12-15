@@ -238,8 +238,8 @@ def hub_page(tools, canonical, verification):
     <ul aria-label="웹 도구" id="tool-list">{cards_html}</ul>
     <p class="empty" data-tool-empty{empty}>아직 등록된 도구가 없습니다.</p>
     <section class="workflows" aria-label="정산 자동화">
-      <h2><a href="automation/">n8n 정산 자동화 예제 3종 (영문) →</a></h2>
-      <p>가명 CSV와 실제 검산 결과를 비교해 보세요. 회원가입이나 내 파일 업로드 없이 확인할 수 있습니다.</p>
+      <h2><a href="automation/" hreflang="en">n8n 정산 자동화 영문 가이드 3편 모아보기 →</a></h2>
+      <p>영문 가이드를 읽거나 아래 예제로 바로 실습해 보세요. 가입하거나 내 파일을 올리지 않고도 가명 CSV와 검산 결과를 비교할 수 있습니다.</p>
       <nav aria-label="정산 예제 바로가기">
         <a href="automation/csv-ledger-reconciliation/">계획·실제 원장 대조</a>
         <a href="automation/duplicate-invoice-detector/">중복 청구서 확인</a>
