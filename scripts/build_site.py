@@ -14,7 +14,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 
-from build_automation import write_automation
+from build_automation import template_url, write_automation
 
 
 DESCRIPTION = "계산기와 파일 변환기 등 브라우저에서 바로 쓰는 실무 웹 도구 모음입니다."
@@ -176,6 +176,11 @@ def tool_page(tool, shell, canonical, related):
 
 
 def hub_page(tools, canonical, verification):
+    ledger = template_url("ledger")
+    ledger_link = (
+        f'<a href="{html.escape(ledger)}" hreflang="en">n8n 무료 원장 대조 템플릿 ↗</a>'
+        if ledger else ""
+    )
     cards_html = "\n".join(
         '<li class="card" data-tool-card>'
         f'<a href="{tool.directory_url}index.html"><h2>{html.escape(tool.title)}</h2></a>'
@@ -244,6 +249,7 @@ def hub_page(tools, canonical, verification):
         <a href="automation/csv-ledger-reconciliation/">계획·실제 원장 대조</a>
         <a href="automation/duplicate-invoice-detector/">중복 청구서 확인</a>
         <a href="automation/payment-reconciliation/">결제·환불 정산</a>
+        {ledger_link}
       </nav>
     </section>
     <div data-ad-slot="hub-footer" hidden></div>

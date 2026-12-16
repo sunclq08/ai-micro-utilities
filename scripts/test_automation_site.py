@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
 BASE = os.environ.get('SITE_BASE_URL','https://ai-micro-utilities.pages.dev').rstrip('/') + '/'
 BLOG = 'https://sipixlab.blogspot.com/2026/12/'
+LEDGER_URL = 'https://n8n.io/workflows/24937-compare-planned-and-actual-csv-ledgers-and-flag-record-variances/'
 ARTICLES = {
     'csv-ledger-reconciliation': BLOG + 'blog-post.html',
     'duplicate-invoice-detector': BLOG + 'n8n-duplicate-invoice-check.html',
@@ -53,11 +54,18 @@ def verify(browser, origin, width):
         if os.environ.get('QA_SHOTS'):
             page.screenshot(path=str(Path(os.environ['QA_SHOTS'])/(path.rstrip('/').split('/')[-1]+'-'+str(width)+'.png')))
     page.goto(origin)
+    def check_listing(expected):
+        links = page.locator('a[href^="https://n8n.io/workflows/"]')
+        assert links.count() == int(expected), page.url
+        if expected:
+            assert links.is_visible() and links.get_attribute('href') == LEDGER_URL
+    check_listing(True)
     assert page.locator('[data-tool-card]').count()>=4
     page.locator('[data-tool-search]').fill('R&D')
     assert page.locator('[data-tool-card]:visible').count() >= 1
     page.locator('a[href="automation/"]').click()
     inspect('automation/')
+    check_listing(True)
     assert page.locator('a.tutorial:visible').count() == 3
     for slug,files,total,flagged in CASES:
         example = page.locator('a.practice[href="'+slug+'/"]')
@@ -67,6 +75,10 @@ def verify(browser, origin, width):
         headline = article.inner_text()
         example.click()
         inspect('automation/'+slug+'/')
+        check_listing(slug == 'csv-ledger-reconciliation')
+        if slug == 'csv-ledger-reconciliation':
+            assert 'Single period' in page.locator('.method').inner_text()
+            assert not page.locator('.method .notice').count()
         detail_link = page.locator('.hint a.tutorial')
         assert detail_link.get_attribute('href') == ARTICLES[slug]
         assert detail_link.inner_text() == headline
