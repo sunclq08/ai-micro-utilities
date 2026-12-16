@@ -19,7 +19,7 @@ GUIDES = {
         "explain": "These two records total USD 300.00 in each file. A check of the sum alone would miss both changes.",
         "rule": "Subtract planned from actual only when an ID occurs once on each side in the same currency. The calculation uses integer hundredths. A blank difference means the comparison needs investigation.",
         "steps": ["Use a stable, case-sensitive record_id in both exports. List a currency code and a signed amount for every record.",
-                  "In the workflow form, attach plan.csv to Plan CSV and actual.csv to Actual CSV. Choose Check and download CSV.",
+                  "Choose Single period for these files. Upload plan.csv and actual.csv in the matching fields, leave the optional fields blank and submit. For Monthly mode, use the sample files from the SiPix Lab article below.",
                   "Filter review to YES. Check R-104 and R-105 for missing entries, R-106 for a currency change and R-107 for a repeated ID before investigating differences."],
         "faq": ("Why is the amount missing for R-107?", "The plan contains two rows with that ID. The report points to both source records and leaves the ambiguous amount blank. Resolve the duplicate before comparing again."),
     },
@@ -60,18 +60,27 @@ GUIDES = {
 }
 
 # Set only after manually verifying a public listing. Never use a Creator Hub edit URL.
-PUBLIC_LISTINGS = {}
+PUBLIC_LISTINGS = {
+    "ledger": "https://n8n.io/workflows/24937-compare-planned-and-actual-csv-ledgers-and-flag-record-variances/",
+}
 FILES = ("plan.csv", "actual.csv", "invoices.csv", "events.csv", "deposits.csv",
          "ledger-review.csv", "invoice-review.csv", "payout-review.csv", "automation.css", "review.js")
 
 
-def listing(k):
+def template_url(k):
     url = PUBLIC_LISTINGS.get(k)
-    if not url:
-        return '<p class="notice">The sample files and report are available here. A public n8n template link is not available yet.</p>'
-    if not re.fullmatch(r"https://n8n\.io/workflows/[0-9]+-[a-z0-9-]+/?", url):
+    if url and not re.fullmatch(r"https://n8n\.io/workflows/[0-9]+-[a-z0-9-]+/?", url):
         raise ValueError("Invalid public n8n workflow URL")
-    return f'<p><a class="primary" href="{esc(url)}">Open template on n8n ↗</a></p>'
+    return url
+
+
+def listing(k, *, card=False):
+    url = template_url(k)
+    if not url:
+        return '' if card else '<p class="notice">The sample files and report are available here. A public n8n template link is not available yet.</p>'
+    label = "Open the free ledger template on n8n" if k == "ledger" else "Open template on n8n"
+    link = f'<a class="primary" href="{esc(url)}">{label} ↗</a>'
+    return link if card else f'<p>{link}</p>'
 
 
 def layout(title, description, url, metadata, body, home=False):
@@ -125,7 +134,8 @@ def cards(except_key=None):
         f'<article class="card"><div class="mark"><span>0{n}</span>SiPix Lab · Guide</div>'
         f'<h3>{article_link(g)}</h3><p>{g["description"]}</p>'
         f'<a class="practice" href="{prefix}{g["slug"]}/">Try the CSV example <span aria-hidden="true">→</span>'
-        f'<span class="sr-only"> for {g["title"]}</span></a></article>'
+        f'<span class="sr-only"> for {g["title"]}</span></a>'
+        f'{listing(k, card=True) if not except_key else ""}</article>'
         for n,(k,g) in enumerate(GUIDES.items(),1) if k!=except_key)+'</div>'
 
 
