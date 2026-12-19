@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko" charset="UTF-8">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>퇴직금·연차수당 간이 계산기</title>
+    <meta name="description" content="입퇴사일, 직전 3개월 임금, 통상임금과 미사용 연차일수로 예상액을 계산한다.">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+<!-- factory:head:start -->
+<script src="../../assets/common.js" defer></script>
+<!-- factory:head:end -->
+</head>
+<body class="bg-gray-100 p-4">
+<!-- factory:header:start -->
+<header class="border-b px-5 py-3"><nav aria-label="허브 탐색"><a href="../../dist/index.html" class="font-semibold underline underline-offset-4">웹 유틸리티 허브</a></nav></header>
+<!-- factory:header:end -->
+
+
+<div class="max-w-md mx-auto bg-white shadow-lg rounded-lg p-6">
+    <h1 class="text-xl font-bold mb-4">퇴직금·연차수당 간이 계산기</h1>
+
+    <form id="calculatorForm" class="space-y-4">
+        <div>
+            <label for="startDate" class="block text-sm font-medium text-gray-700">입사일:</label>
+            <input type="date" id="startDate" name="startDate" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        </div>
+
+        <div>
+            <label for="endDate" class="block text-sm font-medium text-gray-700">퇴사일:</label>
+            <input type="date" id="endDate" name="endDate" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        </div>
+
+        <div>
+            <label for="averageSalary" class="block text-sm font-medium text-gray-700">직전 3개월의 일평균임금:</label>
+            <input type="number" id="averageSalary" name="averageSalary" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        </div>
+
+        <div>
+            <label for="normalSalary" class="block text-sm font-medium text-gray-700">통상임금:</label>
+            <input type="number" id="normalSalary" name="normalSalary" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        </div>
+
+        <div>
+            <label for="unusedLeaveDays" class="block text-sm font-medium text-gray-700">미사용 연차일수:</label>
+            <input type="number" id="unusedLeaveDays" name="unusedLeaveDays" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        </div>
+
+        <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700">계산하기</button>
+    </form>
+
+    <div id="result" class="mt-4 p-3 border-t border-gray-200"></div>
+
+    <div data-tool-example class="mt-4">
+        <button type="button" data-tool-example onclick="fillExampleValues()">예시 입력</button>
+    </div>
+
+    <div data-tool-copy class="mt-4">
+        <button type="button" data-tool-copy onclick="copyResult()">결과 복사</button>
+    </div>
+</div>
+
+<section data-tool-guide class="mt-8">
+    <h2>이용 순서</h2>
+    <ol>
+        <li>입사일, 퇴사일, 직전 3개월의 일평균임금, 통상임금, 미사용 연차일수를 입력합니다.</li>
+        <li>계산하기 버튼을 클릭하여 결과를 확인합니다.</li>
+    </ol>
+</section>
+
+<section data-tool-formula class="mt-8">
+    <h2>계산 공식</h2>
+    <p>퇴직금 = (재직일수 * 일평균임금) + (미사용 연차일수 * 일 통상임금)</p>
+</section>
+
+<section data-tool-faq class="mt-8">
+    <details>
+        <summary>퇴역금이 어떻게 계산되나요?</summary>
+        <p>퇴역금은 재직일수와 직전 3개월의 일평균임금을 곱한 값에 미사용 연차일수와 일 통상임금을 더한 것입니다.</p>
+    </details>
+
+    <details>
+        <summary>미사용 연차일수가 있는 경우 어떻게 계산되나요?</summary>
+        <p>미사용 연차일수는 일 통상임금으로 별도로 계산됩니다.</p>
+    </details>
+
+    <details>
+        <summary>통상임금이 평균임금보다 높은 경우 어떻게 계산되나요?</summary>
+        <p>통상임급이 평균임금보다 높은 경우에는 통상임급이 사용됩니다.</p>
+    </details>
+</section>
+
+<script>
+function calculate() {
+    const startDate = new Date(document.getElementById('startDate').value);
+    const endDate = new Date(document.getElementById('endDate').value);
+    const averageSalary = parseFloat(document.getElementById('averageSalary').value);
+    const normalSalary = parseFloat(document.getElementById('normalSalary').value);
+    const unusedLeaveDays = parseInt(document.getElementById('unusedLeaveDays').value, 10);
+
+    if (isNaN(averageSalary) || isNaN(normalSalary) || isNaN(unusedLeaveDays)) {
+        document.getElementById('result').textContent = '입력값을 확인해주세요.';
+        return;
+    }
+
+    const daysWorked = (endDate - startDate) / (1000 * 60 * 60 * 24);
+    const totalSalary = daysWorked * averageSalary;
+    const leaveAllowance = unusedLeaveDays * normalSalary;
+    const totalAmount = totalSalary + leaveAllowance;
+
+    document.getElementById('result').textContent = `예상 퇴역금: ${totalAmount.toLocaleString()}원`;
+}
+
+function fillExampleValues() {
+    document.getElementById('startDate').value = '2023-01-01';
+    document.getElementById('endDate').value = '2023-12-31';
+    document.getElementById('averageSalary').value = 5000000;
+    document.getElementById('normalSalary').value = 6000000;
+    document.getElementById('unusedLeaveDays').value = 15;
+}
+
+function copyResult() {
+    const resultElement = document.getElementById('result');
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(resultElement.textContent).then(() => {
+            alert('복사되었습니다.');
+        }).catch(err => {
+            alert('복사 실패: ' + err);
+        });
+    } else {
+        const tempInput = document.createElement('input');
+        tempInput.value = resultElement.textContent;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        alert('복사되었습니다.');
+    }
+}
+
+document.getElementById('calculatorForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+    calculate();
+});
+</script>
+
+<!-- factory:footer:start -->
+<footer class="border-t px-5 py-4"><a href="../../dist/index.html" class="underline underline-offset-4">전체 도구 보기</a><div data-ad-slot="tool-footer" hidden></div></footer>
+<!-- factory:footer:end -->
+</body>
+</html>
