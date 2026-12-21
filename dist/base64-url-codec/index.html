@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64·URL 인코더/디코더</title>
+    <meta name="description" content="한글을 포함한 UTF-8 텍스트와 Base64 또는 URL 구성 요소 표기를 양방향 변환한다.">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+
+
+<!-- factory:head:start -->
+<script src="../assets/common.js" defer></script>
+<link rel="canonical" href="https://ai-micro-utilities.pages.dev/base64-url-codec/">
+  <meta property="og:title" content="Base64·URL 인코더/디코더">
+  <meta property="og:description" content="한글을 포함한 UTF-8 텍스트와 Base64 또는 URL 구성 요소 표기를 양방향 변환한다.">
+  <meta property="og:url" content="https://ai-micro-utilities.pages.dev/base64-url-codec/">
+<!-- factory:head:end -->
+</head>
+<body class="bg-gray-100 p-4">
+<!-- factory:header:start -->
+<header class="border-b px-5 py-3"><nav aria-label="허브 탐색"><a href="../index.html" class="font-semibold underline underline-offset-4">웹 유틸리티 허브</a></nav></header>
+<!-- factory:header:end -->
+
+
+
+    <div class="max-w-md mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <h1 class="text-2xl font-bold mb-4">Base64·URL 인코더/디코더</h1>
+        <form id="tool-form" class="mb-4">
+            <label for="input-text" class="block text-sm font-medium text-gray-700 mb-2">입력 텍스트:</label>
+            <textarea id="input-text" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"></textarea>
+        </form>
+        <div class="flex justify-between mb-4">
+            <button type="button" data-tool-example class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">예시 입력</button>
+            <button type="button" data-tool-copy class="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600">결과 복사</button>
+        </div>
+        <pre id="output" class="p-3 border border-gray-300 rounded-md"></pre>
+    </div>
+
+    <section data-tool-guide class="mt-8">
+        <h2>이용 순서</h2>
+        <ol>
+            <li>입력 텍스트를 입력하세요.</li>
+            <li>"예시 입력" 버튼을 클릭하여 예시 값을 사용할 수 있습니다.</li>
+            <li>결과를 확인하고 "결과 복사" 버튼을 클릭하여 결과를 복사합니다.</li>
+        </ol>
+    </section>
+
+    <section data-tool-formula class="mt-8">
+        <h2>입력 예시</h2>
+        <ul>
+            <li><code>안녕하세요, 월드!</code></li>
+            <li><code>https://example.com/path?query=value</code></li>
+        </ul>
+    </section>
+
+    <section data-tool-faq class="mt-8">
+        <h2>FAQ</h2>
+        <details>
+            <summary>Base64와 URL 인코딩이 무엇인가요?</summary>
+            Base64는 데이터를 64개의 문자로 표현하는 인코딩 방식입니다. URL 인코딩은 URI(Uniform Resource Identifier)에서 사용되는 특수 문자를 특정 문자로 변환하여 URL에 포함할 수 있게 하는 방법입니다.
+        </details>
+        <details>
+            <summary>UTF-8 텍스트는 어떻게 처리되나요?</summary>
+            UTF-8 텍스트는 모든 글자, 숫자, 기호 등을 1바이트에서 4바이트까지 표현할 수 있는 인코딩 방식입니다. 이 도구에서는 UTF-8 텍스트를 Base64 또는 URL 구성 요소로 변환할 수 있습니다.
+        </details>
+        <details>
+            <summary>결과는 어떻게 복사하나요?</summary>
+            "결과 복사" 버튼을 클릭하면 현재 결과가 클립보드에 복사됩니다. 만약 Clipboard API 권한이 없는 환경이라면, 대신 텍스트 선택 및 Ctrl+C를 사용하여 복사할 수 있습니다.
+        </details>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('tool-form');
+            const inputText = document.getElementById('input-text');
+            const output = document.getElementById('output');
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const text = inputText.value.trim();
+                if (!text) {
+                    alert('입력 텍스트를 입력해주세요.');
+                    return;
+                }
+
+                try {
+                    let result;
+                    if (/^https?:/.test(text)) {
+                        // URL 인코딩/디코딩
+                        const encoded = encodeURIComponent(text);
+                        const decoded = decodeURIComponent(encoded);
+                        result = { encoded, decoded };
+                    } else {
+                        // Base64 인코딩/디코딩
+                        const encoded = btoa(unescape(encodeURIComponent(text)));
+                        const decoded = atob(encoded);
+                        result = { encoded, decoded };
+                    }
+
+                    output.textContent = JSON.stringify(result, null, 2);
+                } catch (error) {
+                    alert('잘못된 데이터입니다. 다시 시도해주세요.');
+                }
+            });
+
+            document.querySelector('[data-tool-example]').addEventListener('click', () => {
+                inputText.value = '안녕하세요, 월드!';
+                form.dispatchEvent(new Event('submit'));
+            });
+
+            document.querySelector('[data-tool-copy]').addEventListener('click', () => {
+                const result = output.textContent.trim();
+                if (result) {
+                    navigator.clipboard.writeText(result).then(() => {
+                        alert('복사되었습니다.');
+                    }).catch(() => {
+                        alert('클립보드 권한이 없습니다. 대신 텍스트 선택 및 Ctrl+C를 사용해주세요.');
+                    });
+                } else {
+                    alert('결과가 없습니다.');
+                }
+            });
+        });
+    </script>
+
+
+
+<!-- factory:related:start -->
+<section class="mx-auto max-w-5xl px-5 py-6" aria-labelledby="related-tools-title" data-related-tools>
+<h2 id="related-tools-title" class="mb-2 text-lg font-semibold">관련 도구</h2>
+<ul class="list-disc space-y-1 pl-5">
+  <li><a href="../regex-tester/index.html" class="underline">정규표현식(Regex) 실시간 테스터</a></li>
+</ul>
+</section>
+<!-- factory:related:end -->
+
+<!-- factory:footer:start -->
+<footer class="border-t px-5 py-4"><a href="../index.html" class="underline underline-offset-4">전체 도구 보기</a><div data-ad-slot="tool-footer" hidden></div>
+  <nav class="site-links flex flex-wrap gap-x-4 gap-y-2" aria-label="사이트 정보">
+    <a href="../privacy.html">개인정보처리방침</a>
+    <a href="../about.html">사이트 소개·문의</a>
+  </nav>
+</footer>
+<!-- factory:footer:end -->
+</body>
+</html>
